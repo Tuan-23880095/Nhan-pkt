@@ -1,0 +1,159 @@
+<article class="hd" lang="vi">
+<h1>Hướng dẫn sử dụng cho người quản lý</h1>
+<p class="hd-phu">Hệ thống quản lý lịch coi thi. Phòng Khảo thí và Đảm bảo chất lượng, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM.</p>
+<p class="hd-luu-y"><b>Bản chạy thử nghiệm.</b> Trang web đang được thử, chưa phải hệ thống chính thức của Trường. Tên và mã cán bộ trong ảnh minh họa là dữ liệu mẫu.</p>
+<p><button type="button" class="hd-in">In hướng dẫn</button></p>
+<ul class="hd-muc-luc"><li><a href="#hd-bat-dau">1. Bắt đầu</a></li><li><a href="#hd-toan-canh">2. Toàn cảnh một kỳ thi</a></li><li><a href="#hd-dau-ky">3. Đầu kỳ thi: nhập hai file Excel</a></li><li><a href="#hd-hang-ngay">4. Hằng ngày: xử lý yêu cầu và tìm người thay</a></li><li><a href="#hd-sau-ca">5. Sau ca thi: ghi nhận và thống kê</a></li><li><a href="#hd-viec-khac">6. Các việc khác</a></li><li><a href="#hd-thiet-lap">7. Thiết lập</a></li><li><a href="#hd-tinh-huong">8. Khi gặp trục trặc</a></li></ul>
+<section id="hd-bat-dau">
+<h2>1. Bắt đầu</h2>
+<p>Trang quản lý giúp bạn nhập lịch thi, theo dõi ai coi ca nào, xử lý yêu cầu hủy hoặc đăng ký thêm ca và tìm người thay. Hệ thống gợi ý và nhắc việc; phân công chỉ thay đổi khi bạn bấm xác nhận.</p>
+<h3 id="hd-dang-nhap">Đăng nhập</h3>
+<figure><img class="hd-anh" src="img/dang-nhap.webp" alt="Màn hình đăng nhập" width="528" height="502"><figcaption>Màn hình đăng nhập của người quản lý.</figcaption></figure><ol class="hd-chu-thich"><li>Nhập tên đăng nhập.</li><li>Nhập mật khẩu.</li><li>Bấm <b>Đăng nhập</b>. Trang Tổng quan hiện ra.</li></ol>
+<p class="hd-luu-y">Nhập sai 5 lần liên tiếp thì tài khoản bị khóa 15 phút. Quên mật khẩu quản lý thì liên hệ người xây dựng web để nhận liên kết đặt lại.</p>
+<h3 id="hd-moi-sang">Mỗi buổi sáng nên xem gì</h3>
+<p>Mở <b>Tổng quan</b> và xem lần lượt: ca cần người thay, thông báo đang chờ, ca trong 24 giờ tới, rồi đến ca chưa ghi nhận.</p>
+<figure><img class="hd-anh" src="img/tong-quan.webp" alt="Trang Tổng quan với các ô số và danh sách việc cần làm" width="980" height="1477"><figcaption>Trang Tổng quan.</figcaption></figure><ol class="hd-chu-thich"><li>Số bên cạnh mục là số việc đang chờ trong mục đó.</li><li>Các ô số tóm tắt việc cần xử lý. Bấm vào ô để mở đúng mục.</li><li>Ca đang trống người. Nhãn <b>Gấp</b> nghĩa là sắp đến ngày thi. Bấm <b>Tìm người thay</b> để xử lý ngay.</li><li>Ca có người hay hủy hoặc hay trễ mà chưa có người dự phòng.</li><li>Ca đã thi xong nhưng chưa ghi nhận ai có mặt.</li></ol>
+</section>
+
+<section id="hd-toan-canh">
+<h2>2. Toàn cảnh một kỳ thi</h2>
+<figure class="hd-khung-sodo"><svg class="hd-sodo" viewBox="0 0 742 160" role="img" aria-label="Năm giai đoạn của một kỳ thi: đầu kỳ, trước ngày thi, hai ngày cuối, sau mỗi ca, cuối kỳ" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mt-tc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5B6B75"/></marker></defs><rect x="8" y="38" width="126" height="112" rx="8" fill="#E8F0F8" stroke="#1F4E79" stroke-width="1.5"/><text x="71.0" y="71.4" font-size="14" fill="#1F4E79" text-anchor="middle" font-weight="700">Đầu kỳ thi</text><text x="71.0" y="92.9" font-size="12.5" fill="#10212B" text-anchor="middle">Nhập file lịch thi,</text><text x="71.0" y="109.9" font-size="12.5" fill="#10212B" text-anchor="middle">rồi nhập danh sách</text><text x="71.0" y="126.9" font-size="12.5" fill="#10212B" text-anchor="middle">đăng ký coi thi</text><circle cx="71" cy="20" r="13" fill="#1F4E79"/><text x="71" y="24.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">1</text><path d="M135 94H156" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-tc)"/><rect x="158" y="38" width="126" height="112" rx="8" fill="#E8F0F8" stroke="#1F4E79" stroke-width="1.5"/><text x="221.0" y="71.4" font-size="14" fill="#1F4E79" text-anchor="middle" font-weight="700">Trước ngày thi</text><text x="221.0" y="92.9" font-size="12.5" fill="#10212B" text-anchor="middle">Duyệt yêu cầu hủy,</text><text x="221.0" y="109.9" font-size="12.5" fill="#10212B" text-anchor="middle">đăng ký thêm ca;</text><text x="221.0" y="126.9" font-size="12.5" fill="#10212B" text-anchor="middle">dán tin nhắn</text><circle cx="221" cy="20" r="13" fill="#1F4E79"/><text x="221" y="24.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">2</text><path d="M285 94H306" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-tc)"/><rect x="308" y="38" width="126" height="112" rx="8" fill="#FBE9E4" stroke="#B23A1E" stroke-width="1.5"/><text x="371.0" y="71.4" font-size="14" fill="#B23A1E" text-anchor="middle" font-weight="700">2 ngày cuối</text><text x="371.0" y="92.9" font-size="12.5" fill="#10212B" text-anchor="middle">Ưu tiên ca gắn</text><text x="371.0" y="109.9" font-size="12.5" fill="#10212B" text-anchor="middle">nhãn Gấp, chọn</text><text x="371.0" y="126.9" font-size="12.5" fill="#10212B" text-anchor="middle">người thay</text><circle cx="371" cy="20" r="13" fill="#B23A1E"/><text x="371" y="24.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">3</text><path d="M435 94H456" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-tc)"/><rect x="458" y="38" width="126" height="112" rx="8" fill="#E4F3EE" stroke="#0F6B55" stroke-width="1.5"/><text x="521.0" y="79.9" font-size="14" fill="#0F6B55" text-anchor="middle" font-weight="700">Sau mỗi ca</text><text x="521.0" y="101.4" font-size="12.5" fill="#10212B" text-anchor="middle">Ghi nhận đúng giờ,</text><text x="521.0" y="118.4" font-size="12.5" fill="#10212B" text-anchor="middle">đi trễ hoặc vắng</text><circle cx="521" cy="20" r="13" fill="#0F6B55"/><text x="521" y="24.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">4</text><path d="M585 94H606" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-tc)"/><rect x="608" y="38" width="126" height="112" rx="8" fill="#E4F3EE" stroke="#0F6B55" stroke-width="1.5"/><text x="671.0" y="79.9" font-size="14" fill="#0F6B55" text-anchor="middle" font-weight="700">Cuối kỳ</text><text x="671.0" y="101.4" font-size="12.5" fill="#10212B" text-anchor="middle">Xem thống kê,</text><text x="671.0" y="118.4" font-size="12.5" fill="#10212B" text-anchor="middle">xuất Excel</text><circle cx="671" cy="20" r="13" fill="#0F6B55"/><text x="671" y="24.6" font-size="13" fill="#fff" text-anchor="middle" font-weight="700">5</text></svg><figcaption>Năm giai đoạn trong một kỳ thi và việc chính của bạn ở mỗi giai đoạn.</figcaption></figure>
+<h3 id="hd-nhan-ca">Đọc nhãn ca thi</h3>
+<p>Mỗi ca có một nhãn ngắn, dùng giống nhau ở mọi trang, trong email và file Excel. Khi trao đổi với cán bộ, hãy ghi nhãn này để tránh nhầm ca. Bấm biểu tượng cạnh nhãn để sao chép.</p>
+<figure class="hd-khung-sodo"><svg class="hd-sodo" viewBox="0 0 742 150" role="img" aria-label="Cách đọc nhãn DT-CK-25.12-C2: hệ đại trà, cuối kỳ, ngày 25 tháng 12, ca 2" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mt-nc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5B6B75"/></marker></defs><rect x="20" y="8" width="150" height="54" rx="8" fill="#1F4E79"/><text x="95" y="44.1" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">DT</text><text x="186" y="44.1" font-size="26" fill="#1F4E79" text-anchor="middle" font-weight="700">-</text><path d="M95 64V82" stroke="#5B6B75" stroke-width="1.5"/><text x="95" y="99.9" font-size="14" fill="#1F4E79" text-anchor="middle" font-weight="700">Hệ đào tạo</text><text x="95" y="121.4" font-size="12.5" fill="#10212B" text-anchor="middle">DT: đại trà</text><text x="95" y="139.4" font-size="12.5" fill="#10212B" text-anchor="middle">CT: chương trình khác</text><rect x="202" y="8" width="150" height="54" rx="8" fill="#1F4E79"/><text x="277" y="44.1" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">CK</text><text x="368" y="44.1" font-size="26" fill="#1F4E79" text-anchor="middle" font-weight="700">-</text><path d="M277 64V82" stroke="#5B6B75" stroke-width="1.5"/><text x="277" y="99.9" font-size="14" fill="#1F4E79" text-anchor="middle" font-weight="700">Kỳ thi</text><text x="277" y="121.4" font-size="12.5" fill="#10212B" text-anchor="middle">GK: giữa kỳ</text><text x="277" y="139.4" font-size="12.5" fill="#10212B" text-anchor="middle">CK: cuối kỳ</text><rect x="384" y="8" width="150" height="54" rx="8" fill="#1F4E79"/><text x="459" y="44.1" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">25.12</text><text x="550" y="44.1" font-size="26" fill="#1F4E79" text-anchor="middle" font-weight="700">-</text><path d="M459 64V82" stroke="#5B6B75" stroke-width="1.5"/><text x="459" y="99.9" font-size="14" fill="#1F4E79" text-anchor="middle" font-weight="700">Ngày thi</text><text x="459" y="121.4" font-size="12.5" fill="#10212B" text-anchor="middle">ngày.tháng</text><text x="459" y="139.4" font-size="12.5" fill="#10212B" text-anchor="middle">25 tháng 12</text><rect x="566" y="8" width="150" height="54" rx="8" fill="#1F4E79"/><text x="641" y="44.1" font-size="26" fill="#fff" text-anchor="middle" font-weight="700">C2</text><path d="M641 64V82" stroke="#5B6B75" stroke-width="1.5"/><text x="641" y="99.9" font-size="14" fill="#1F4E79" text-anchor="middle" font-weight="700">Ca thi</text><text x="641" y="121.4" font-size="12.5" fill="#10212B" text-anchor="middle">C và số ca</text><text x="641" y="139.4" font-size="12.5" fill="#10212B" text-anchor="middle">ca 2</text></svg><figcaption>DT-CK-25.12-C2 là ca 2 ngày 25/12, thi cuối kỳ, hệ đại trà.</figcaption></figure>
+<p>Hai hệ có lịch riêng, nên “ca 2” của hệ này có thể khác giờ “ca 2” của hệ kia. Khi kiểm tra trùng lịch, hệ thống so giờ thi thật và xét chung cả hai hệ.</p>
+</section>
+
+<section id="hd-dau-ky">
+<h2>3. Đầu kỳ thi: nhập hai file Excel</h2>
+<p>Vào mục <b>Nhập Excel</b>. Nhập lịch thi trước, danh sách đăng ký coi thi sau.</p>
+<figure><img class="hd-anh" src="img/nhap-excel.webp" alt="Mục Nhập Excel với hai phần lịch thi và danh sách đăng ký" width="768" height="746"><figcaption>Mục Nhập Excel.</figcaption></figure><ol class="hd-chu-thich"><li>Chọn file lịch thi rồi bấm <b>Tải lên và xem trước</b>.</li><li>Khi nhập danh sách đăng ký, chọn đúng đợt thi trước.</li><li>Chọn file danh sách đăng ký rồi bấm <b>Tải lên và xem trước</b>.</li><li>Xem các lần nhập trước và tải lại file gốc.</li></ol>
+<h3 id="hd-nhap-lich">Kiểm tra và xác nhận lịch thi</h3>
+<p>Sau khi tải file lên, bạn thấy bản xem trước. Lịch thi chưa thay đổi cho đến khi bạn bấm <b>Xác nhận nhập</b>.</p>
+<figure><img class="hd-anh" src="img/xem-truoc-lich.webp" alt="Bản xem trước file lịch thi có một dòng lỗi" width="768" height="1002"><figcaption>Bản xem trước file lịch thi của một đợt mới, có một dòng thiếu ngày thi.</figcaption></figure><ol class="hd-chu-thich"><li>Kiểm tra tên đợt, học kỳ, kỳ thi và hệ. Phần này chỉ hiện với đợt thi mới.</li><li>Bấm <b>Xác nhận đợt thi</b>.</li><li>Đọc số lớp, số ca, khoảng ngày thi và các dòng lỗi.</li><li>Bấm <b>Sửa</b> để điền lại, hoặc <b>Bỏ dòng</b> nếu không cần dòng đó.</li><li>Bấm <b>Xác nhận nhập</b>. Nút chỉ sáng khi đã xử lý xong các mục trên.</li></ol>
+<p>File cần có các cột Mã MH, Mã lớp, Ngày thi, Ca thi, Tg thi tối đa và Đợt thi. Giờ kết thúc bằng giờ thi cộng thời gian thi tối đa.</p>
+<p class="hd-luu-y">Cột “Mã CB” trong file lịch thi là giảng viên của lớp, không phải người coi thi.</p>
+<h3 id="hd-tai-lai">Khi có file lịch thi cập nhật</h3>
+<p>Tải file mới lên như lần đầu. Hệ thống so với lịch đang có và không ghi đè phân công coi thi.</p>
+<div class="hd-cuon"><table>
+<thead><tr><th>Hệ thống báo</th><th>Bạn cần làm</th></tr></thead>
+<tbody>
+<tr><td>Mới, Có thay đổi</td><td>Xem lại rồi xác nhận.</td></tr>
+<tr><td>File khác chỗ bạn đã sửa</td><td>Chọn <b>Giữ hiện tại</b> hoặc <b>Dùng file</b> cho từng dòng.</td></tr>
+<tr><td>Không còn trong file</td><td>Chọn <b>Giữ</b> hoặc <b>Hủy</b>. Hệ thống không tự hủy.</td></tr>
+<tr><td>Phân công sẽ cần xem lại</td><td>Ca đã đổi giờ hoặc không còn lớp nào. Sau khi nhập, mở <b>Tổng quan</b> và bấm <b>Xử lý</b> ở từng người.</td></tr>
+</tbody></table></div>
+<h3 id="hd-nhap-dang-ky">Nhập danh sách đăng ký coi thi</h3>
+<p>Lần đầu, bạn cho hệ thống biết mỗi cột trong file là thông tin gì.</p>
+<figure><img class="hd-anh" src="img/ghep-cot.webp" alt="Bảng ghép cột của file danh sách đăng ký" width="766" height="561"><figcaption>Ghép cột cho file danh sách đăng ký.</figcaption></figure><ol class="hd-chu-thich"><li>Với mỗi cột trong file, chọn đó là thông tin gì. Cột không cần thì để <b>Không dùng</b>.</li><li>Bấm <b>Dùng cách ghép này</b>.</li></ol>
+<p>Tiếp theo là bản xem trước. Xử lý hết các dòng lỗi rồi xác nhận.</p>
+<figure><img class="hd-anh" src="img/xem-truoc-dang-ky.webp" alt="Bản xem trước danh sách đăng ký có hai dòng cần xử lý" width="766" height="891"><figcaption>Bản xem trước danh sách đăng ký, có hai dòng cần xử lý.</figcaption></figure><ol class="hd-chu-thich"><li>Đọc lý do của từng dòng lỗi.</li><li>Người chưa có trong danh mục: bấm <b>Thêm vào danh mục</b>, hoặc <b>Chọn người khác</b> nếu file ghi sai mã.</li><li>Ca không có trong lịch thi hoặc trùng giờ: bấm <b>Sửa</b> hoặc <b>Bỏ dòng</b>.</li><li>Bấm <b>Xác nhận nhập</b> khi không còn dòng nào cần xử lý.</li></ol>
+</section>
+
+<section id="hd-hang-ngay">
+<h2>4. Hằng ngày: xử lý yêu cầu và tìm người thay</h2>
+<figure class="hd-khung-sodo"><svg class="hd-sodo" viewBox="0 0 762 398" role="img" aria-label="Quy trình xử lý yêu cầu hủy ca từ lúc nhận đến lúc chọn được người thay" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mt-hc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5B6B75"/></marker></defs><rect x="251" y="6" width="240" height="56" rx="8" fill="#F1F4F6" stroke="#5B6B75" stroke-width="1.5"/><text x="371.0" y="28.4" font-size="14" fill="#5B6B75" text-anchor="middle" font-weight="700">Có yêu cầu hủy ca</text><text x="371.0" y="49.9" font-size="12.5" fill="#10212B" text-anchor="middle">từ trang cán bộ hoặc tin nhắn</text><path d="M371 63V88" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-hc)"/><rect x="231" y="90" width="280" height="62" rx="8" fill="#FBF1DC" stroke="#8A5A00" stroke-width="1.5"/><text x="371.0" y="115.4" font-size="14" fill="#8A5A00" text-anchor="middle" font-weight="700">Bạn đọc ca, lý do, giờ gửi</text><text x="371.0" y="136.9" font-size="12.5" fill="#10212B" text-anchor="middle">để ý nhãn Ngoài giờ hành chính</text><path d="M230 121H120V188" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-hc)"/><text x="172" y="113.4" font-size="12.5" fill="#10212B" text-anchor="middle" font-weight="700">Từ chối</text><path d="M512 121H610V188" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-hc)"/><text x="562" y="113.4" font-size="12.5" fill="#10212B" text-anchor="middle" font-weight="700">Duyệt</text><rect x="12" y="190" width="216" height="78" rx="8" fill="#FBE9E4" stroke="#B23A1E" stroke-width="1.5"/><text x="120.0" y="214.9" font-size="14" fill="#B23A1E" text-anchor="middle" font-weight="700">Ca giữ nguyên</text><text x="120.0" y="236.4" font-size="12.5" fill="#10212B" text-anchor="middle">Cán bộ đọc lý do từ chối</text><text x="120.0" y="253.4" font-size="12.5" fill="#10212B" text-anchor="middle">trên trang của mình</text><rect x="490" y="190" width="240" height="78" rx="8" fill="#E4F3EE" stroke="#0F6B55" stroke-width="1.5"/><text x="610.0" y="214.9" font-size="14" fill="#0F6B55" text-anchor="middle" font-weight="700">Ca có vị trí cần thay</text><text x="610.0" y="236.4" font-size="12.5" fill="#10212B" text-anchor="middle">Hệ thống gợi ý tối đa</text><text x="610.0" y="253.4" font-size="12.5" fill="#10212B" text-anchor="middle">5 người, kèm lý do</text><path d="M610 269V300" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-hc)"/><rect x="490" y="302" width="240" height="62" rx="8" fill="#FBF1DC" stroke="#8A5A00" stroke-width="1.5"/><text x="610.0" y="327.4" font-size="14" fill="#8A5A00" text-anchor="middle" font-weight="700">Bạn hỏi người được gợi ý</text><text x="610.0" y="348.9" font-size="12.5" fill="#10212B" text-anchor="middle">qua điện thoại hoặc Zalo</text><path d="M489 333H372" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-hc)"/><text x="431" y="325.4" font-size="12.5" fill="#10212B" text-anchor="middle" font-weight="700">Đồng ý</text><rect x="150" y="302" width="220" height="62" rx="8" fill="#E4F3EE" stroke="#0F6B55" stroke-width="1.5"/><text x="260.0" y="327.4" font-size="14" fill="#0F6B55" text-anchor="middle" font-weight="700">Bấm Chọn</text><text x="260.0" y="348.9" font-size="12.5" fill="#10212B" text-anchor="middle">Người thay được thêm vào ca</text><path d="M731 333H752V229H732" fill="none" stroke="#5B6B75" stroke-width="1.8" marker-end="url(#mt-hc)"/><text x="752" y="388.4" font-size="12.5" fill="#10212B" text-anchor="end" font-weight="700">Không đồng ý: bấm Đã từ chối để có người kế tiếp</text></svg><figcaption>Đường đi của một yêu cầu hủy ca. Ô màu vàng là việc bạn tự làm.</figcaption></figure>
+<h3 id="hd-thong-bao">Duyệt yêu cầu ở mục Thông báo</h3>
+<p>Yêu cầu do cán bộ gửi từ trang của họ và tài khoản mới đều vào đây. Mục chưa quyết định luôn nằm chờ, không tự mất.</p>
+<figure><img class="hd-anh" src="img/thong-bao.webp" alt="Trang Thông báo với ba mục đang chờ duyệt" width="766" height="872"><figcaption>Trang Thông báo.</figcaption></figure><ol class="hd-chu-thich"><li>Tích <b>Đã xem</b> để đánh dấu đã đọc. Mục chuyển xuống nhóm “Đã xem, chưa quyết định” và vẫn chờ bạn.</li><li>Bấm <b>Duyệt</b> để chấp nhận.</li><li>Bấm <b>Từ chối</b> và nhập lý do để cán bộ đọc.</li><li>Bấm <b>Xem chi tiết</b> khi cần đọc lại toàn bộ yêu cầu.</li></ol>
+<div class="hd-cuon"><table>
+<thead><tr><th>Nút</th><th>Điều gì xảy ra</th><th>Cán bộ nhận được</th></tr></thead>
+<tbody>
+<tr><td>Đã xem</td><td>Ca không đổi.</td><td>Không có gì</td></tr>
+<tr><td>Duyệt hủy ca</td><td>Ca có thêm một vị trí cần người thay. Trang gợi ý mở ra ngay.</td><td>Email báo không phải coi ca này nữa</td></tr>
+<tr><td>Duyệt đăng ký</td><td>Cán bộ được thêm vào ca.</td><td>Email báo đã được chấp nhận</td></tr>
+<tr><td>Từ chối</td><td>Ca không đổi.</td><td>Lý do từ chối trên trang của họ, không có email</td></tr>
+</tbody></table></div>
+<p class="hd-luu-y">Khi duyệt hủy ca, cán bộ được báo ngay là không phải coi nữa, dù bạn chưa có người thay. Hãy chọn người thay liền sau đó.</p>
+<h3 id="hd-tin-nhan">Nhập yêu cầu gửi qua Zalo, SMS hoặc email</h3>
+<p>Vào mục <b>Tin nhắn</b>.</p>
+<figure><img class="hd-anh" src="img/dan-tin.webp" alt="Khung dán tin nhắn mới" width="766" height="532"><figcaption>Phần đầu của mục Tin nhắn.</figcaption></figure><ol class="hd-chu-thich"><li>Dán nguyên văn tin nhắn.</li><li>Chọn nguồn: Zalo, SMS, Email hoặc Khác.</li><li>Nhập giờ cán bộ gửi tin. Bỏ trống nếu trong tin đã có giờ.</li><li>Bấm <b>Phân tích tin</b>.</li></ol>
+<p>Hệ thống đọc tin và điền sẵn các ô để bạn kiểm tra.</p>
+<figure><img class="hd-anh" src="img/kiem-tra-tin.webp" alt="Kết quả phân tích một tin xin đổi ca thiếu mã cán bộ" width="768" height="803"><figcaption>Kết quả phân tích một tin xin đổi ca. Tin không ghi mã cán bộ nên cần bạn chọn.</figcaption></figure><ol class="hd-chu-thich"><li>So từng ô với tin gốc ở phía trên và sửa ô nào chưa đúng.</li><li>Khung vàng cho biết còn thiếu gì.</li><li>Nếu hệ thống tìm được phân công phù hợp, bấm <b>Chọn</b> để điền luôn các ô còn trống.</li><li>Bấm <b>Xác nhận và lưu</b>. Nút chỉ sáng khi không còn lỗi.</li></ol>
+<p>Nếu tin giống một tin đã nhận trong 7 ngày gần nhất, trang hiện nhãn <b>Nghi trùng</b>. Bạn chọn <b>Gộp vào tin cũ</b>, <b>Bỏ tin này</b> hoặc <b>Giữ cả hai</b>.</p>
+<h3 id="hd-ngoai-gio">Tin hủy ca gửi ngoài giờ hành chính</h3>
+<p>Hệ thống xét theo giờ cán bộ gửi tin, không theo lúc bạn đọc. Ca giữ nguyên cho đến khi bạn quyết định.</p>
+<figure><img class="hd-anh" src="img/ngoai-gio.webp" alt="Tin hủy ca gửi ngoài giờ hành chính với hai nút quyết định" width="766" height="276"><figcaption>Một tin hủy ca gửi lúc 21:30.</figcaption></figure><ol class="hd-chu-thich"><li>Bấm <b>Vẫn nhận tin này</b> và nhập lý do. Sau đó xử lý như tin bình thường.</li><li>Bấm <b>Yêu cầu gửi lại trong giờ</b> và nhập lý do. Ca giữ nguyên. Bạn tự báo lại cho cán bộ.</li></ol>
+<h3 id="hd-nguoi-thay">Chọn người thay</h3>
+<p>Vào mục <b>Cần người thay</b> và bấm <b>Tìm người thay</b> ở ca cần xử lý. Ca có nhãn <b>Gấp</b> nằm trên cùng.</p>
+<figure><img class="hd-anh" src="img/nguoi-thay.webp" alt="Danh sách gợi ý người thay" width="768" height="1054"><figcaption>Danh sách gợi ý người thay cho một ca gấp.</figcaption></figure><ol class="hd-chu-thich"><li>Ca đang trống và người xin hủy.</li><li>Lý do người này được gợi ý.</li><li>Số điện thoại để gọi hỏi.</li><li>Họ đồng ý: bấm <b>Chọn</b>.</li><li>Họ không nhận: bấm <b>Đã từ chối</b> để có người kế tiếp.</li><li>Tự chọn người ngoài danh sách, hoặc bấm <b>Không cần người thay</b> và nhập lý do.</li></ol>
+<p>Danh sách xếp người dự phòng của ca trước, rồi đến người không có lưu ý, rồi người đang có ít ca hơn. Mỗi lần có tối đa 5 người.</p>
+<p class="hd-luu-y">Bấm <b>Chọn</b> là ca được cập nhật ngay. Hãy gọi hỏi trước khi bấm.</p>
+<h3 id="hd-lich">Xem lịch và sửa phân công</h3>
+<figure><img class="hd-anh" src="img/lich-thi.webp" alt="Lịch thi theo ngày với các ca và người coi thi" width="766" height="759"><figcaption>Mục Lịch thi hiện 7 ngày một lần.</figcaption></figure><ol class="hd-chu-thich"><li>Chọn ngày bắt đầu, hoặc bấm <b>Tuần trước</b>, <b>Tuần sau</b>.</li><li>Lọc theo hệ hoặc đợt thi.</li><li>Bấm vào nhãn ca để xem các lớp thi. Huy hiệu bên cạnh cho biết ca đủ hay thiếu người.</li><li>Bấm vào tên một người để sửa phân công của họ.</li><li>Bấm <b>Thêm người</b> để phân công thêm, kể cả người dự phòng.</li></ol>
+<figure><img class="hd-anh" src="img/phan-cong.webp" alt="Hộp chi tiết phân công của một cán bộ" width="980" height="334"><figcaption>Chi tiết phân công, mở ra khi bấm vào tên một người.</figcaption></figure><ol class="hd-chu-thich"><li><b>Xin hủy, tìm người thay</b>: cán bộ báo bận và ca vẫn cần người.</li><li><b>Sửa</b>: đổi người, đổi ngày, đổi ca hoặc ghi phòng thi.</li><li><b>Hủy hẳn</b>: bỏ phân công này, không tìm người thay.</li></ol>
+<p>Bên dưới các nút là <b>Lịch sử thay đổi</b>, ghi ai đã sửa gì, lúc nào và vì sao.</p>
+<p>Hệ thống không cho một người coi hai ca trùng giờ hoặc cách nhau dưới 15 phút. Nếu bắt buộc phải xếp, chọn <b>Vẫn bố trí khẩn cấp</b> và nhập lý do.</p>
+</section>
+
+<section id="hd-sau-ca">
+<h2>5. Sau ca thi: ghi nhận và thống kê</h2>
+<h3 id="hd-ghi-nhan">Ghi nhận có mặt</h3>
+<figure><img class="hd-anh" src="img/ghi-nhan.webp" alt="Mục Ghi nhận sau ca" width="766" height="375"><figcaption>Mục Ghi nhận sau ca.</figcaption></figure><ol class="hd-chu-thich"><li>Mọi người đều đúng giờ: bấm <b>Tất cả đúng giờ</b> là xong.</li><li>Có người trễ hoặc vắng: bấm <b>Ghi từng người</b>.</li><li>Ghi sai: chọn ngày thi, bấm <b>Tìm ca</b>, mở lại ca đó và sửa.</li></ol>
+<figure><img class="hd-anh" src="img/ghi-tung-nguoi.webp" alt="Hộp ghi nhận từng người của một ca" width="604" height="591"><figcaption>Hộp ghi nhận từng người.</figcaption></figure><ol class="hd-chu-thich"><li>Chọn <b>Đúng giờ</b>, <b>Đi trễ</b> hoặc <b>Vắng</b>.</li><li>Nhập số phút nếu đi trễ.</li></ol>
+<p>Tích <b>Có lý do chính đáng</b> nếu bạn chấp nhận lý do trễ hoặc vắng, để lần đó không tính vào ý kiến về cán bộ. Cuối cùng bấm <b>Lưu</b>.</p>
+<h3 id="hd-thong-ke">Đọc thống kê cán bộ</h3>
+<figure><img class="hd-anh" src="img/thong-ke.webp" alt="Bảng thống kê cán bộ" width="1028" height="884"><figcaption>Mục Thống kê.</figcaption></figure><ol class="hd-chu-thich"><li>Lọc theo đợt thi hoặc theo ý kiến.</li><li>Tải bảng về Excel.</li><li>Bấm vào tên để xem từng lần hủy, đổi, trễ hoặc vắng.</li><li>Ý kiến kèm số liệu để bạn tham khảo.</li><li>Bấm <b>Ẩn</b> và nhập lý do nếu ý kiến không còn phù hợp.</li></ol>
+<div class="hd-cuon"><table>
+<thead><tr><th>Ý kiến</th><th>Khi nào xuất hiện (mức mặc định)</th></tr></thead>
+<tbody>
+<tr><td>Hay hủy, đổi ca</td><td>Hủy hoặc đổi từ 20% số ca được giao và ít nhất 2 lần</td></tr>
+<tr><td>Hay đi trễ</td><td>Trễ từ 20% số ca đã ghi nhận và ít nhất 2 lần</td></tr>
+<tr><td>Từng vắng</td><td>Vắng ít nhất 1 lần không có lý do chính đáng</td></tr>
+<tr><td>Chưa đủ dữ liệu</td><td>Được giao dưới 5 ca</td></tr>
+</tbody></table></div>
+<p>Ý kiến chỉ để tham khảo khi bố trí thêm người dự phòng. Hệ thống không tự giảm ca của ai, và cán bộ không nhìn thấy phần này.</p>
+</section>
+
+<section id="hd-viec-khac">
+<h2>6. Các việc khác</h2>
+<h3 id="hd-can-bo">Danh mục cán bộ</h3>
+<p>Mỗi cán bộ có một mã riêng gồm 4 đến 10 chữ và số. Nên điền sẵn email @hcmus.edu.vn: khi đó cán bộ đăng ký xong dùng được ngay, không cần bạn duyệt.</p>
+<figure><img class="hd-anh" src="img/can-bo.webp" alt="Danh mục cán bộ" width="752" height="379"><figcaption>Mục Cán bộ.</figcaption></figure><ol class="hd-chu-thich"><li>Thêm một cán bộ mới.</li><li>Tìm theo tên, mã, đơn vị hoặc email.</li><li>Sửa thông tin, hoặc bỏ tích <b>Đang hoạt động</b> khi người đó không còn coi thi.</li><li>Xem lịch sử coi thi của người đó.</li></ol>
+<h3 id="hd-tai-khoan">Tài khoản của cán bộ</h3>
+<p>Cán bộ tự đăng ký bằng email @hcmus.edu.vn và mã gửi về email. Bạn chỉ cần duyệt khi email chưa có trong danh mục.</p>
+<figure><img class="hd-anh" src="img/tai-khoan.webp" alt="Danh sách tài khoản cán bộ" width="766" height="373"><figcaption>Mục Tài khoản cán bộ.</figcaption></figure><ol class="hd-chu-thich"><li>Họ tên và mã do người đăng ký tự khai. Hãy đối chiếu với danh mục.</li><li>Bấm <b>Duyệt</b> và chọn đúng cán bộ để gắn.</li><li>Bấm <b>Từ chối</b> nếu không nhận ra người này.</li><li>Bấm <b>Khóa tài khoản</b> khi cần ngừng cho đăng nhập.</li></ol>
+<h3 id="hd-ghi-chu">Ghi chú và công việc hành chính</h3>
+<p>Dùng cho lịch họp, hạn nộp báo cáo và việc không phải ca thi. Tiêu đề cần ít nhất 5 ký tự.</p>
+<figure><img class="hd-anh" src="img/ghi-chu.webp" alt="Danh sách ghi chú và công việc" width="766" height="451"><figcaption>Mục Ghi chú.</figcaption></figure><ol class="hd-chu-thich"><li>Thêm lịch họp, hạn báo cáo hoặc việc khác.</li><li>Chuyển trạng thái việc, ví dụ sang <b>Đã hoàn thành</b>, và nhập lý do.</li><li>Xem ai đã sửa gì.</li></ol>
+<h3 id="hd-tra-cuu">Tra cứu và xuất Excel</h3>
+<figure><img class="hd-anh" src="img/tra-cuu.webp" alt="Kết quả tra cứu theo nhãn ca" width="768" height="878"><figcaption>Tra cứu bằng một phần của nhãn ca.</figcaption></figure><ol class="hd-chu-thich"><li>Nhập tên, mã cán bộ, môn, lớp hoặc nhãn ca.</li><li>Bấm <b>Tìm</b>.</li><li>Bấm <b>Xuất Excel</b> để tải về mọi kết quả tìm được.</li></ol>
+<h3 id="hd-nhat-ky">Nhật ký hoạt động</h3>
+<p>Mục này ghi mọi thao tác của người quản lý và cán bộ: ai làm, lúc nào, kết quả ra sao, bằng trình duyệt nào. Nhật ký không sửa, không xóa được.</p>
+</section>
+
+<section id="hd-thiet-lap">
+<h2>7. Thiết lập</h2>
+<p>Nên khai bốn phần đầu trước kỳ thi đầu tiên.</p>
+<div class="hd-cuon"><table>
+<thead><tr><th>Phần</th><th>Dùng để</th></tr></thead>
+<tbody>
+<tr><td>Giờ hành chính</td><td>Khai giờ làm việc và ngày nghỉ. Tin hủy ca gửi ngoài khung này được gắn nhãn. Chưa khai thì hệ thống không kiểm tra.</td></tr>
+<tr><td>Khung giờ các ca</td><td>Điền giờ khi file lịch thi không ghi giờ. File có giờ thì lấy giờ trong file.</td></tr>
+<tr><td>Đợt thi</td><td>Khai số người cần cho mỗi ca và số ngày được coi là gấp.</td></tr>
+<tr><td>Ngưỡng nêu ý kiến về cán bộ</td><td>Đổi các mức dùng ở mục Thống kê.</td></tr>
+<tr><td>Sao lưu và phục hồi</td><td>Tạo bản sao lưu hoặc quay về bản cũ. Hệ thống tự sao lưu mỗi đêm và giữ 30 ngày.</td></tr>
+</tbody></table></div>
+<figure><img class="hd-anh" src="img/dot-thi.webp" alt="Bảng các đợt thi trong Thiết lập" width="766" height="316"><figcaption>Bảng Đợt thi trong mục Thiết lập.</figcaption></figure><ol class="hd-chu-thich"><li>Bấm <b>Sửa</b> để khai <b>Số người cần cho mỗi ca</b> và số ngày trước ngày thi được coi là gấp.</li></ol>
+<p>Chưa khai số người cần cho mỗi ca thì hệ thống chỉ hiện “Đã có N người”, không báo thiếu.</p>
+<figure><img class="hd-anh" src="img/sao-luu.webp" alt="Phần Sao lưu và phục hồi trong Thiết lập" width="766" height="210"><figcaption>Phần Sao lưu và phục hồi trong mục Thiết lập.</figcaption></figure><ol class="hd-chu-thich"><li>Tạo một bản sao lưu ngay. Nên làm trước khi nhập file lớn.</li><li>Quay về dữ liệu của bản sao lưu đó.</li></ol>
+<p class="hd-canh-bao"><b>Cẩn thận khi phục hồi.</b> Mọi thay đổi sau thời điểm sao lưu sẽ không còn trên trang. Hệ thống sao lưu hiện trạng trước, hỏi lại mật khẩu cùng lý do, và bạn phải đăng nhập lại.</p>
+</section>
+
+<section id="hd-tinh-huong">
+<h2>8. Khi gặp trục trặc</h2>
+<div class="hd-cuon"><table>
+<thead><tr><th>Bạn thấy</th><th>Cách xử lý</th></tr></thead>
+<tbody>
+<tr><td>Báo thiếu cột bắt buộc khi nhập file</td><td>Mở <b>Cách đọc file</b> trên trang xem trước, chọn đúng sheet, dòng tiêu đề và ghép lại cột.</td></tr>
+<tr><td>Nút Xác nhận nhập bị mờ</td><td>Đọc dòng chữ bên cạnh nút. Thường là chưa xác nhận đợt thi hoặc còn dòng cần xử lý.</td></tr>
+<tr><td>Tin nhắn ở “Chờ xác minh”</td><td>Mở tin, chọn đúng cán bộ, ngày, ca và hệ. Nếu ca không có trong lịch, hỏi lại cán bộ.</td></tr>
+<tr><td>Báo trùng lịch khi chọn người</td><td>Chọn người khác trong danh sách gợi ý. Chỉ bố trí khẩn cấp khi thật cần.</td></tr>
+<tr><td>Không còn ai để gợi ý</td><td>Mở <b>Người không gợi ý</b> để xem lý do từng người, rồi tự chọn ở phần <b>Chọn người khác</b>.</td></tr>
+<tr><td>Không duyệt được yêu cầu</td><td>Cán bộ đã rút hoặc yêu cầu đã được xử lý. Tải lại trang để xem trạng thái mới.</td></tr>
+<tr><td>Thư chưa gửi được</td><td>Quyết định của bạn vẫn được lưu. Bấm <b>Gửi lại thư</b>; nếu vẫn lỗi, báo trực tiếp cho cán bộ.</td></tr>
+<tr><td>Cán bộ không nhận được mã</td><td>Nhờ họ xem mục Thư rác và kiểm tra địa chỉ email. Mã dùng được trong 10 phút, quá hạn thì xin mã mới.</td></tr>
+<tr><td>Lỡ sửa sai một ca</td><td>Bấm vào tên người trong ca, xem <b>Lịch sử thay đổi</b> để biết nội dung cũ, rồi sửa lại. Không cần phục hồi cả hệ thống.</td></tr>
+</tbody></table></div>
+</section>
+</article>

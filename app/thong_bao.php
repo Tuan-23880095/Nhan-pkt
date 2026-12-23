@@ -23,7 +23,7 @@ function ds_thong_bao(array $q = []): array
     }
     $nhom = ['CHO' => [], 'DA_XEM' => [], 'XONG' => []];
     foreach (tat_ca('SELECT t.*, u.ho_ten nguoi_xem, i.trang_thai_thong_tin, i.du_lieu_boc_tach, i.xu_ly_trung, i.ngoai_gio_hanh_chinh, i.quyet_dinh_ngoai_gio, i.gui_luc, k.trang_thai trang_thai_tai_khoan
-        FROM thong_bao t LEFT JOIN nguoi_dung u ON u.id=t.da_xem_boi_id LEFT JOIN tin_nhan_inbox i ON i.id=t.inbox_id LEFT JOIN nguoi_dung k ON k.id=t.tai_khoan_id ORDER BY t.created_at DESC LIMIT 5000') as $t) {
+        FROM thong_bao t LEFT JOIN nguoi_dung u ON u.id=t.da_xem_boi_id LEFT JOIN tin_nhan_inbox i ON i.id=t.inbox_id LEFT JOIN nguoi_dung k ON k.id=t.tai_khoan_id ORDER BY t.created_at DESC, t.id LIMIT 5000') as $t) {
         if ($t['loai'] === 'THU_LOI') {
             $tt = ($thu[$t['thu_id']]['trang_thai'] ?? '') === 'LOI' ? 'THU_LOI' : 'XONG';
         } elseif ($t['inbox_id']) {
