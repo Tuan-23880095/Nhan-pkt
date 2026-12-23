@@ -1,0 +1,9 @@
+/vendor/
+/private/
+config.php
+*.xls
+*.xlsx
+*.csv
+*.json.gz
+*.log
+.env*

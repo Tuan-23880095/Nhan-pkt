@@ -1,0 +1,21 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Chỉ thư mục assets được phục vụ trực tiếp. Mọi địa chỉ khác, kể cả mã nguồn, đi qua index.php.
+RewriteRule ^assets/[A-Za-z0-9_./-]+\.(?:js|css|svg|png|ico)$ - [L]
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+Require all denied
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "\.(?:js|css|svg|png|ico)$">
+Header set Cache-Control "public, max-age=31536000"
+Header set X-Content-Type-Options "nosniff"
+</FilesMatch>
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>

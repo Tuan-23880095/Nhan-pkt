@@ -1,0 +1,15 @@
+{
+    "name": "tuan-23880095/nhan-pkt",
+    "description": "Quản lý ca thi và công việc",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
+        "ext-zip": "*",
+        "phpoffice/phpspreadsheet": "^5.0"
+    },
+    "config": { "optimize-autoloader": true, "sort-packages": true, "platform": { "php": "8.3.0" } }
+}
