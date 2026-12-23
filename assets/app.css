@@ -114,6 +114,13 @@ button.nhan-ca { cursor: pointer; } button.nhan-ca:hover { text-decoration: unde
 .the-he { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .the-he button { font: 500 15px/1.35 var(--chu); padding: 11px 8px; border: 1px solid var(--ke); border-radius: 6px; background: var(--trang); color: var(--muc); cursor: pointer; } .the-he button[aria-selected=true].dt { background: #17426B; color: #fff; } .the-he button[aria-selected=true].ct { background: #8A4200; color: #fff; }
 
+/* Lịch tuần của trang cán bộ */
+.tuan { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: start; margin: 10px 0 14px; }
+.cot-ngay { background: #EDF1F0; border-radius: 8px; padding: 8px 6px; min-height: 120px; } .cot-ngay > h3 { font: 600 14px/1.3 var(--chu); margin: 0 0 8px; display: flex; justify-content: space-between; flex-wrap: wrap; color: var(--lam); } .cot-ngay.vang-ca > h3 { color: var(--phu); font-weight: 400; } .cot-ngay.hom-nay { outline: 2px solid var(--lam); }
+.o-ca .chep { display: none; } .o-ca { background: var(--trang); border: 1px solid var(--ke); border-radius: 6px; padding: 8px; margin-bottom: 8px; font-size: 13.5px; } .o-ca.qua { opacity: .7; } .o-ca p { margin: 0 0 6px; } .o-ca .nhan-ca { font-size: 12px; padding: 3px 6px; } .o-ca .phu, .o-ca details { font-size: 12.5px; margin: 4px 0 0; } .o-ca .lop { padding-left: 16px; overflow-wrap: anywhere; }
+.phong { list-style: none; padding: 0; margin: 6px 0 0; } .phong li { padding: 6px 0; border-top: 1px solid var(--ke); } .phong li > span:first-child { font-weight: 600; } .cho { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.o-trong, .o-day { font: 500 12.5px/1.2 var(--chu); min-height: 34px; padding: 6px 8px; border-radius: 5px; display: inline-flex; align-items: center; } .o-trong { background: #E3F3EC; border: 1.5px dashed var(--luc); color: #0B5443; font-weight: 600; cursor: pointer; } .o-trong:hover { background: var(--luc); color: #fff; } .o-day { background: #E8ECEE; color: #51626D; } .o-day.trong-khoa { background: none; border: 1px solid var(--ke); }
+
 #bao:empty { display: none; }
 /* Hộp thoại, thông báo ngắn */
 .hop { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 10px; color: inherit; background: var(--trang); } .hop.rong { width: min(980px, calc(100vw - 24px)); }
@@ -129,6 +136,7 @@ button.nhan-ca { cursor: pointer; } button.nhan-ca:hover { text-decoration: unde
   .dau { flex-wrap: wrap; padding: 10px 12px; gap: 10px; } .nguoi { width: 100%; justify-content: flex-start; } .logo-truong:not(.to) { height: 40px; }
   .noi-dung { padding: 14px 12px; } .the { padding: 14px 12px; } h1 { font-size: 19px; } .don-vi { font-size: 12px; }
   input, select, textarea { font-size: 16px; }
+  .tuan { grid-template-columns: 1fr; } .cot-ngay { min-height: 0; padding: 10px 8px; } .cot-ngay.vang-ca { display: none; } .o-ca { font-size: 15px; } .phong li { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .cho { margin: 0; justify-content: flex-end; } .o-trong, .o-day { min-height: 42px; padding: 8px 12px; }
 }
 @media print {
   .menu, .dau .nguoi, .nut, .chep, .nut-menu, .chan, #bao, .bo-loc, .the-tab { display: none !important; }

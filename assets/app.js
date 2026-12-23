@@ -131,7 +131,7 @@ const dongGhiChuGon = (g) => [g.tieu_de, ` · ${lucVn(g.moc)}`, g.nhan === 'QUA_
 // ---------- Thông báo ----------
 
 const TT_TB = { CHO: ['Chờ duyệt', 'vang'], CHAP_NHAN: ['Đã chấp nhận', 'luc'], KHONG_NHAN: ['Đã từ chối', 'do'], DA_RUT: ['Cán bộ đã rút', ''], KHOA: ['Tài khoản đã khóa', ''], THU_LOI: ['Thư chưa gửi được', 'do'], XONG: ['Xong', ''] };
-const LOAI_TB = { HUY_CA: 'Xin hủy ca', DANG_KY: 'Đăng ký coi thêm', TAI_KHOAN: 'Tài khoản mới', THU_LOI: 'Thư lỗi' };
+const LOAI_TB = { HUY_CA: 'Xin hủy ca', DANG_KY: 'Đăng ký coi thêm', TAI_KHOAN: 'Nhận diện cán bộ', THU_LOI: 'Thư lỗi' };
 TRANG['thong-bao'] = async () => {
   const d = await lay('notifications');
   datDem({ 'thong-bao': d.CHO.length });
@@ -141,9 +141,9 @@ TRANG['thong-bao'] = async () => {
     const yc = m.loai === 'HUY_CA' || m.loai === 'DANG_KY';
     return h('li.the', h('div.dau-ca', h('label.o-tich', h('input', { type: 'checkbox', checked: !!m.da_xem_luc, onchange: (e) => chay(e.target, () => lam(() => sua(`notifications/${m.id}`, { da_xem: e.target.checked }))) }), ' Đã xem'),
       huyHieu(LOAI_TB[m.loai], 'lam'), huyHieu(...TT_TB[m.tinh_trang]), m.ngoai_gio_hanh_chinh && m.loai === 'HUY_CA' ? huyHieu('Ngoài giờ hành chính', 'vang') : null),
-    h('p', m.noi_dung), h('p.phu', `Nhận lúc ${lucVn(m.created_at)}`, m.da_xem_luc && `, ${m.nguoi_xem ?? ''} xem lúc ${lucVn(m.da_xem_luc)}`), m.phan_hoi && h('p', 'Lý do từ chối: ', m.phan_hoi), thu(m.thu),
-    m.tinh_trang === 'CHO' && yc && h('div.hang-nut', nut('Duyệt', () => duyetYeuCau(m), 'chinh'), nut('Từ chối', () => tuChoiYeuCau(m.inbox_id), 'nguy'), nut('Xem chi tiết', () => di(`inbox/${m.inbox_id}`))),
-    m.tinh_trang === 'CHO' && m.loai === 'TAI_KHOAN' && h('div.hang-nut', nut('Xem và duyệt tài khoản', () => di('tai-khoan'), 'chinh')));
+    h('p', m.noi_dung), m.tu_ra.length > 0 && h('div.dau-ca', h('span.phu', 'Tự rà:'), m.tu_ra.map(([dat, c]) => huyHieu(c, dat ? 'luc' : dat === false ? 'do' : 'vang'))), h('p.phu', `Nhận lúc ${lucVn(m.created_at)}`, m.da_xem_luc && `, ${m.nguoi_xem ?? ''} xem lúc ${lucVn(m.da_xem_luc)}`), m.phan_hoi && h('p', 'Lý do từ chối: ', m.phan_hoi), thu(m.thu),
+    m.tinh_trang === 'CHO' && yc && h('div.hang-nut', m.chua_khop ? nut('Xác nhận cán bộ trước', () => di('tai-khoan'), 'chinh') : nut('Duyệt', () => duyetYeuCau(m), 'chinh'), nut('Từ chối', () => tuChoiYeuCau(m.inbox_id), 'nguy'), nut('Xem chi tiết', () => di(`inbox/${m.inbox_id}`))),
+    m.tinh_trang === 'CHO' && m.loai === 'TAI_KHOAN' && h('div.hang-nut', nut('Xác nhận cán bộ', () => di('tai-khoan'), 'chinh')));
   };
   const nhom = (ten, moTa, ds, mo = true) => h('details.nhom', { open: mo }, h('summary', h('h2', `${ten} (${ds.length})`)), h('p.phu', moTa), ds.length ? h('ul.ds', ds.map(muc)) : trong('Không có mục nào.'));
   return [!d.co_thu && h('p.luu-y.canh', 'Chưa cấu hình hộp thư gửi. Thư báo cho cán bộ đang nằm chờ.'),
@@ -254,28 +254,46 @@ function tinhTrang(c) {
     c.so_nguoi_can ? (n >= c.so_nguoi_can ? huyHieu(`Đủ người (${n}/${c.so_nguoi_can})`, 'luc') : huyHieu(`Thiếu người (${n}/${c.so_nguoi_can})`, 'vang')) : huyHieu(`Đã có ${n} người`)];
 }
 const theCa = (c) => h('li.the.ca', h('div.dau-ca', nhan(c), tinhTrang(c)), h('p.gio-ca', `Ca ${c.ca_thi_ma} · `, h('strong', khoangGio(c)), ` · ${c.so_lop} lớp${c.so_sinh_vien ? `, ${c.so_sinh_vien} SV` : ''}`),
-  h('ul.ds-nguoi', c.nguoi.map((p) => h('li', h('button.lien-ket', { type: 'button', onclick: () => chay(null, () => hopPhanCong(p.id)) }, tenCb(p)), p.vai_tro === 'DU_PHONG' && huyHieu('Dự phòng', 'lam'), p.cho_thay_nguoi && huyHieu('Xin hủy', 'vang'), p.can_xem_lai ? huyHieu('Cần xem lại', 'vang') : null))), !c.so_lop && h('p.luu-y.canh', 'Ca này không còn lớp nào thi.'), nut('Thêm người', () => hopThemNguoi(c), 'nho'));
+  h('ul.ds-nguoi', c.nguoi.map((p) => h('li', h('button.lien-ket', { type: 'button', onclick: () => chay(null, () => hopPhanCong(p.id)) }, tenCb(p)), p.phong_thi && h('span.phu', p.phong_thi), p.vai_tro === 'DU_PHONG' && huyHieu('Dự phòng', 'lam'), p.cho_thay_nguoi && huyHieu('Xin hủy', 'vang'), p.can_xem_lai ? huyHieu('Cần xem lại', 'vang') : null))), !c.so_lop && h('p.luu-y.canh', 'Ca này không còn lớp nào thi.'), vePhong(c), h('div.hang-nut', nut('Thêm người', () => hopThemNguoi(c), 'nho'), c.so_lop > 0 && nut('Phòng thi', () => hopPhong(c), 'nho')));
+const vePhong = (c) => (c.phong?.length ? h('p.phu', 'Phòng: ', c.phong.map((p) => `${p.phong} ${p.so_can ? `${p.so_co}/${p.so_can}` : `${p.so_co} người, chưa khai số cần`}`).join(' · ')) : h('p.phu', 'Chưa có danh sách phòng nên cán bộ chưa đăng ký được ca này.'));
+/** Khai phòng của một ca và số cán bộ mỗi phòng (1 đến 3). */
+function hopPhong(c) {
+  const soNguoi = (ten, gt, nhan) => h('select', { name: ten, value: gt ?? '', 'aria-label': nhan }, h('option', { value: '' }, 'Chưa khai'), [1, 2, 3].map((n) => h('option', { value: n }, `${n} người`)));
+  const cu = c.phong ?? [];
+  return hopForm(`Phòng thi của ${c.nhan_ca}`, [
+    cu.length > 0 && bang(['Phòng', 'Số cán bộ cần', 'Bỏ'], cu.map((p, i) => h('tr', h('td', p.phong, h('p.phu', `đang có ${p.so_co}`)), h('td', soNguoi(`so_${i}`, p.so_can, `Số cán bộ cần ở phòng ${p.phong}`)), h('td', h('input', { type: 'checkbox', name: `bo_${i}`, 'aria-label': `Bỏ phòng ${p.phong}` }))))),
+    { k: 'them', ten: 'Thêm phòng', kieu: 'dai', dong: 4, goiY: 'Mỗi dòng một phòng, dán từ Excel được. Muốn ghi riêng số người thì thêm dấu phẩy, ví dụ: E101, 2' },
+    h('div.o', h('label', 'Số cán bộ cho các phòng vừa thêm ', soNguoi('so_them', '', 'Số cán bộ cho các phòng vừa thêm'))),
+    { k: 'ly_do', ten: 'Lý do', can: cu.length > 0 }], async (d) => {
+    const them = d.them.split('\n').map((s) => s.trim()).filter(Boolean).map((s) => { const m = /^(.*?)\s*[,;\t]\s*(\d+)$/.exec(s); return m ? { phong: m[1], so_can: m[2] } : { phong: s, so_can: d.so_them }; });
+    await sua('exam-rooms', { ...khoaCa(c), ly_do: d.ly_do, phong: [...cu.map((p, i) => ({ phong: p.phong, so_can: d[`so_${i}`], bo: d[`bo_${i}`] })).filter((p) => !p.bo), ...them] });
+    bao('Đã lưu phòng thi.');
+    await ve();
+  }, { dau: h('p.phu', 'Mỗi phòng từ 1 đến 3 cán bộ. Phòng đã khai số người sẽ hiện ô trống trên trang cán bộ.') });
+}
 
 async function hopCa(c0) {
   const t = await lay('timeline', { tu: c0.ngay_thi, den: c0.ngay_thi, he: c0.he });
   const c = t.ca.find((x) => x.nhan_ca === c0.nhan_ca);
   if (!c) { bao('Ca này không còn trong lịch thi.', 'canh'); return; }
   await hop(c.nhan_ca, (dong) => [h('p', `${moTaCa(c)} · ${KY[c.loai_ky_thi]}, ${HE[c.he].toLowerCase()}`), h('div.dau-ca', tinhTrang(c)), h('h3', 'Người coi thi'),
-    c.nguoi.length ? h('ul.ds-gon', c.nguoi.map((p) => h('li', h('button.lien-ket', { type: 'button', onclick: () => { dong(); chay(null, () => hopPhanCong(p.id)); } }, tenCb(p)), ' ', p.vai_tro === 'DU_PHONG' && huyHieu('Dự phòng', 'lam'), p.cho_thay_nguoi && huyHieu('Xin hủy', 'vang')))) : trong('Chưa có ai.'),
-    h('h3', `Lớp thi (${c.lop.length})`), bang(['Lớp', 'Môn', 'Giờ', 'SV', 'Giảng viên', 'Ghi chú', ''], c.lop.map((l) => h('tr', h('td', `${l.ma_mon}/${l.ma_lop}`), h('td', l.ten_mon), h('td', khoangGio(l)), h('td', l.so_sinh_vien), h('td', l.ten_cb_giang_day), h('td', l.ghi_chu), h('td', nut('Sửa', () => { dong(); return hopLopThi(l); }, 'nho'))))),
-    h('div.hang-nut', nut('Thêm người', () => { dong(); return hopThemNguoi(c); }, 'chinh'))], true);
+    c.nguoi.length ? h('ul.ds-gon', c.nguoi.map((p) => h('li', h('button.lien-ket', { type: 'button', onclick: () => { dong(); chay(null, () => hopPhanCong(p.id)); } }, tenCb(p)), ' ', p.phong_thi && h('span.phu', `phòng ${p.phong_thi} `), p.vai_tro === 'DU_PHONG' && huyHieu('Dự phòng', 'lam'), p.cho_thay_nguoi && huyHieu('Xin hủy', 'vang')))) : trong('Chưa có ai.'),
+    vePhong(c), h('h3', `Lớp thi (${c.lop.length})`), bang(['Lớp', 'Môn', 'Giờ', 'SV', 'Giảng viên', 'Ghi chú', ''], c.lop.map((l) => h('tr', h('td', `${l.ma_mon}/${l.ma_lop}`), h('td', l.ten_mon), h('td', khoangGio(l)), h('td', l.so_sinh_vien), h('td', l.ten_cb_giang_day), h('td', l.ghi_chu), h('td', nut('Sửa', () => { dong(); return hopLopThi(l); }, 'nho'))))),
+    h('div.hang-nut', nut('Thêm người', () => { dong(); return hopThemNguoi(c); }, 'chinh'), nut('Phòng thi', () => { dong(); return hopPhong(c); }))], true);
 }
 async function hopThemNguoi(c) {
   const g = await lay('exam-slots/suggestions', khoaCa(c));
   await napCanBo();
+  let phong = null;
   const luu = async (id, vai) => {
-    const kq = await coKhanCap((k) => gui('assignments', { ...khoaCa(c), can_bo_id: id, vai_tro: vai, ...k }));
+    const kq = await coKhanCap((k) => gui('assignments', { ...khoaCa(c), can_bo_id: id, vai_tro: vai, phong_thi: phong?.value || null, ...k }));
     if (kq) { bao(`Đã phân công ${tenCb(kq)}.`); await ve(); }
     return kq;
   };
   await hop(`Thêm người vào ${c.nhan_ca}`, (dong) => {
     const vai = h('select', h('option', { value: 'CHINH' }, 'Coi thi'), h('option', { value: 'DU_PHONG' }, 'Dự phòng'));
-    return [h('p', moTaCa(c)), h('div.o', h('label', 'Vai trò ', vai)), h('h3', 'Gợi ý'), g.goi_y.length ? dsGoiY(g.goi_y, async (x) => { if (await luu(x.id, vai.value)) dong(); }) : trong('Không có ai phù hợp để gợi ý.'),
+    phong = c.phong?.length ? h('select', h('option', { value: '' }, 'Chưa xếp phòng'), c.phong.map((p) => h('option', { value: p.phong, disabled: p.so_co >= 3 }, `${p.phong} (${p.so_co}${p.so_can ? `/${p.so_can}` : ''} người)`))) : null;
+    return [h('p', moTaCa(c)), h('div.o', h('label', 'Vai trò ', vai)), phong && h('div.o', h('label', 'Phòng ', phong)), h('h3', 'Gợi ý'), g.goi_y.length ? dsGoiY(g.goi_y, async (x) => { if (await luu(x.id, vai.value)) dong(); }) : trong('Không có ai phù hợp để gợi ý.'),
       h('h3', 'Hoặc chọn người khác'), formTrang([oCanBo({ k: 'can_bo_id', ten: 'Cán bộ' })], 'Phân công', async (d) => { if (await luu(d.can_bo_id, vai.value)) dong(); })];
   });
 }
@@ -394,7 +412,7 @@ TRANG['can-bo'] = async () => {
   await napCanBo();
   const o = h('div');
   const truong = (c = {}) => [{ k: 'ma_can_bo', ten: 'Mã cán bộ', can: true, gt: c.ma_can_bo, goiY: '4 đến 10 ký tự, chữ không dấu và số.' }, { k: 'ho_ten', ten: 'Họ tên', can: true, gt: c.ho_ten }, { k: 'don_vi_khoa', ten: 'Khoa, đơn vị', gt: c.don_vi_khoa }, { k: 'so_dien_thoai', ten: 'Số điện thoại', kieu: 'tel', gt: c.so_dien_thoai },
-    { k: 'email', ten: 'Email trường', kieu: 'email', gt: c.email, goiY: `Đuôi @${DUOI_EMAIL}. Có sẵn email thì cán bộ đăng ký xong dùng được ngay, không cần duyệt.` }];
+    { k: 'email', ten: 'Email trường', kieu: 'email', gt: c.email, goiY: `Đuôi @${DUOI_EMAIL}. Có sẵn email thì cán bộ vào trang là được nhận ra ngay.` }];
   const veBang = () => { const ds = timDon(CB, cbTim); thay(o, ds.length ? bang(['Mã', 'Họ tên', 'Đơn vị', 'Điện thoại', 'Email', ''], ds.slice(0, 500).map((c) => h('tr', h('td', c.ma_can_bo), h('td', c.ho_ten, !c.trang_thai_hoat_dong && [' ', huyHieu('Ngừng hoạt động')]), h('td', c.don_vi_khoa), h('td', c.so_dien_thoai), h('td', c.email),
     h('td', nut('Sửa', () => hopForm('Sửa cán bộ', [...truong(c), { k: 'trang_thai_hoat_dong', ten: 'Đang hoạt động', kieu: 'tich', gt: c.trang_thai_hoat_dong }, { k: 'ly_do', ten: 'Lý do', can: true }], async (d) => { await sua(`staff/${c.id}`, d); bao('Đã lưu.'); await ve(); }), 'nho'), ' ', h('a', { href: `#/thong-ke/${c.id}` }, 'Lịch sử'))))) : trong(CB.length ? 'Không tìm thấy ai.' : 'Chưa có cán bộ nào. Thêm từng người, hoặc nhập danh sách đăng ký để thêm nhiều người.')); };
   veBang();
@@ -402,10 +420,11 @@ TRANG['can-bo'] = async () => {
 };
 TRANG['tai-khoan'] = async () => {
   const [ds] = await Promise.all([lay('accounts'), napCanBo()]);
-  const TT = { CHO_DUYET: ['Chờ duyệt', 'vang'], HOAT_DONG: ['Đang dùng', 'luc'], KHOA: ['Đã khóa', 'do'], TU_CHOI: ['Đã từ chối', ''] };
+  const TT = { CHO_DUYET: ['Chờ xác nhận', 'vang'], HOAT_DONG: ['Đã nhận diện', 'luc'], KHOA: ['Đã khóa', 'do'], TU_CHOI: ['Đã từ chối', ''] };
+  const chuaKhai = (u) => u.trang_thai === 'CHO_DUYET' && !u.khai_ma_can_bo;
   const doi = (u, tt, chu, kieu) => nut(chu, () => hoiLyDo(`${chu}: ${u.email}`, async (d) => { await sua(`accounts/${u.id}/status`, { trang_thai: tt, ly_do: d.ly_do }); await ve(); }, { nutLuu: chu, kieu }), kieu);
-  return [h('p.phu', 'Cán bộ tự đăng ký tại ', h('a', { href: `${GOC}can-bo` }, `${location.origin}${GOC}can-bo`), '. Email chưa có trong danh mục thì cần bạn gắn với đúng người.'), ds.length ? h('ul.ds', ds.map((u) => h('li.the', h('div.dau-ca', huyHieu(...TT[u.trang_thai]), h('strong', u.email)), h('p', u.can_bo_id ? `${u.ten_can_bo} (${u.ma_can_bo})` : `Tự khai: ${u.ho_ten}, mã ${u.khai_ma_can_bo}`), h('p.phu', `Đăng ký ${lucVn(u.created_at)}`, u.lan_dang_nhap_cuoi && `, đăng nhập gần nhất ${lucVn(u.lan_dang_nhap_cuoi)}`),
-    h('div.hang-nut', u.trang_thai === 'CHO_DUYET' && [nut('Duyệt', () => hopForm('Gắn tài khoản với cán bộ', [oCanBo({ k: 'can_bo_id', ten: 'Đây là cán bộ', gt: u.goi_y_id ?? '' })], async (d) => { await gui(`accounts/${u.id}/approve`, d); bao('Đã duyệt. Thư báo sẽ được gửi.'); await ve(); }, { nutLuu: 'Duyệt', dau: h('p', `${u.ho_ten} khai mã ${u.khai_ma_can_bo}, email ${u.email}. Hãy kiểm tra đúng người trước khi duyệt.`) }), 'chinh'), doi(u, 'TU_CHOI', 'Từ chối', 'nguy')], u.trang_thai === 'HOAT_DONG' && doi(u, 'KHOA', 'Khóa tài khoản', 'nguy'), u.trang_thai === 'KHOA' && u.can_bo_id && doi(u, 'HOAT_DONG', 'Mở lại', 'chinh'))))) : trong('Chưa có cán bộ nào đăng ký tài khoản.')];
+  return [h('p.phu', 'Cán bộ vào bằng email và mã 4 số tại ', h('a', { href: `${GOC}can-bo` }, `${location.origin}${GOC}can-bo`), '. Hệ thống tự nhận diện khi mã cán bộ, họ tên và số điện thoại khớp danh mục. Còn vướng thì bạn xác nhận ở đây.'), ds.length ? h('ul.ds', ds.map((u) => h('li.the', h('div.dau-ca', huyHieu(...(chuaKhai(u) ? ['Mới xem lịch', ''] : TT[u.trang_thai])), h('strong', u.email)), h('p', u.can_bo_id ? `${u.ten_can_bo} (${u.ma_can_bo})${u.so_dien_thoai ? `, điện thoại ${u.so_dien_thoai}` : ''}` : chuaKhai(u) ? 'Chưa đăng ký ca nào nên chưa khai thông tin.' : `Tự khai: ${u.ho_ten}, mã ${u.khai_ma_can_bo ?? '(chưa có)'}, điện thoại ${u.khai_so_dien_thoai ?? '(chưa có)'}`), h('p.phu', `Vào lần đầu ${lucVn(u.created_at)}`, u.lan_dang_nhap_cuoi && `, đăng nhập gần nhất ${lucVn(u.lan_dang_nhap_cuoi)}`),
+    h('div.hang-nut', u.trang_thai === 'CHO_DUYET' && !chuaKhai(u) && [nut('Xác nhận', () => hopForm('Xác nhận cán bộ', [oCanBo({ k: 'can_bo_id', ten: 'Đây là cán bộ', gt: u.goi_y_id ?? '' })], async (d) => { await gui(`accounts/${u.id}/approve`, d); bao('Đã xác nhận. Thư báo sẽ được gửi. Các ca đã đăng ký vẫn chờ bạn duyệt ở Thông báo.'); await ve(); }, { nutLuu: 'Xác nhận', dau: h('p', `${u.ho_ten} khai mã ${u.khai_ma_can_bo}, điện thoại ${u.khai_so_dien_thoai ?? '(chưa có)'}, email ${u.email}. Hãy kiểm tra đúng người trước khi xác nhận.`) }), 'chinh'), doi(u, 'TU_CHOI', 'Từ chối', 'nguy')], u.trang_thai === 'HOAT_DONG' && doi(u, 'KHOA', 'Khóa tài khoản', 'nguy'), u.trang_thai === 'KHOA' && u.can_bo_id && doi(u, 'HOAT_DONG', 'Mở lại', 'chinh'))))) : trong('Chưa có cán bộ nào vào trang.')];
 };
 
 // ---------- Tra cứu, nhật ký ----------
@@ -421,8 +440,8 @@ TRANG['tra-cuu'] = async () => {
     r.ds.length ? bang(['Ca hoặc loại', 'Thời gian', 'Cán bộ', 'Nội dung', 'Trạng thái'], r.ds.map((x) => (x.loai === 'PHAN_CONG' ? h('tr', h('td', nhan(x)), h('td', moTaCa(x)), h('td', h('button.lien-ket', { type: 'button', onclick: () => chay(null, () => hopPhanCong(x.id)) }, tenCb(x))), h('td', x.ma_mon ? `${x.ma_mon}/${x.ma_lop}` : '', x.phong_thi && ` phòng ${x.phong_thi}`), h('td', x.trang_thai_thong_tin === 'DA_HUY' ? 'Đã hủy' : x.cho_thay_nguoi ? 'Xin hủy' : VIEC[x.trang_thai_cong_viec]))
       : h('tr', h('td', x.nhom_cong_viec), h('td', `${ngayVn(x.ngay_thuc_hien)} ${gioVn(x.gio_bat_dau)}`), h('td', x.ho_ten), h('td', x.tieu_de), h('td', VIEC[x.trang_thai_cong_viec]))))) : trong('Không tìm thấy phân công hay ghi chú nào.'), r.tong > r.ds.length && h('p.phu', `Chỉ hiện ${r.ds.length} dòng đầu. Xuất Excel để lấy đủ.`)]];
 };
-const TEN_THAO_TAC = [[/^POST auth\/login/, 'Đăng nhập'], [/^POST auth\/logout/, 'Đăng xuất'], [/^POST auth\/email-code/, 'Xin mã qua email'], [/^POST auth\/verify-email/, 'Nhập mã kiểm chứng'], [/^POST auth\/complete/, 'Đặt mật khẩu qua mã'], [/^POST auth\/set-password/, 'Đặt mật khẩu qua liên kết'], [/^PUT auth\/password/, 'Đổi mật khẩu'], [/^GET me\/exam-slots/, 'Xem lịch thi'], [/^POST me\/requests$/, 'Cán bộ gửi yêu cầu'], [/^POST me\/requests.*withdraw/, 'Cán bộ rút yêu cầu'],
-  [/^POST inbox\/parse/, 'Dán tin nhắn'], [/^POST inbox\/confirm/, 'Duyệt hoặc xác nhận tin'], [/inbox/, 'Xử lý tin nhắn'], [/^PUT notifications/, 'Đánh dấu thông báo'], [/^POST accounts.*approve/, 'Duyệt tài khoản'], [/^PUT accounts/, 'Đổi trạng thái tài khoản'], [/^POST mails/, 'Gửi lại thư'], [/^POST vacancies.*assign/, 'Chọn người thay'], [/vacancies/, 'Xử lý vị trí cần thay'], [/^POST assignments/, 'Phân công'], [/^PUT assignments.*cancel/, 'Hủy phân công'], [/assignments/, 'Sửa phân công'], [/exam-schedules/, 'Sửa lịch thi'], [/attendance/, 'Ghi nhận sau ca'], [/^POST imports.*confirm/, 'Xác nhận nhập Excel'], [/imports/, 'Nhập Excel'], [/export/, 'Xuất Excel'], [/^\w+ staff/, 'Sửa danh mục cán bộ'], [/exam-periods/, 'Sửa đợt thi'], [/shifts/, 'Sửa khung giờ'], [/settings/, 'Sửa thiết lập'], [/restore/, 'Phục hồi dữ liệu'], [/backup/, 'Sao lưu'], [/tasks/, 'Sửa ghi chú'], [/events/, 'Đánh dấu lý do']];
+const TEN_THAO_TAC = [[/^POST auth\/login/, 'Đăng nhập'], [/^POST auth\/logout/, 'Đăng xuất'], [/^POST auth\/email-code/, 'Xin mã qua email'], [/^POST auth\/verify-email/, 'Nhập mã kiểm chứng'], [/^POST auth\/set-password/, 'Đặt mật khẩu qua liên kết'], [/^PUT auth\/password/, 'Đổi mật khẩu'], [/^GET me\/exam-slots/, 'Xem lịch thi'], [/^POST me\/requests$/, 'Cán bộ gửi yêu cầu'], [/^POST me\/requests.*withdraw/, 'Cán bộ rút yêu cầu'],
+  [/^POST inbox\/parse/, 'Dán tin nhắn'], [/^POST inbox\/confirm/, 'Duyệt hoặc xác nhận tin'], [/inbox/, 'Xử lý tin nhắn'], [/^PUT notifications/, 'Đánh dấu thông báo'], [/^POST accounts.*approve/, 'Xác nhận cán bộ'], [/^PUT accounts/, 'Đổi trạng thái tài khoản'], [/^POST mails/, 'Gửi lại thư'], [/^POST vacancies.*assign/, 'Chọn người thay'], [/vacancies/, 'Xử lý vị trí cần thay'], [/^POST assignments/, 'Phân công'], [/^PUT assignments.*cancel/, 'Hủy phân công'], [/assignments/, 'Sửa phân công'], [/exam-schedules/, 'Sửa lịch thi'], [/attendance/, 'Ghi nhận sau ca'], [/^POST imports.*confirm/, 'Xác nhận nhập Excel'], [/imports/, 'Nhập Excel'], [/export/, 'Xuất Excel'], [/^\w+ staff/, 'Sửa danh mục cán bộ'], [/exam-periods/, 'Sửa đợt thi'], [/exam-rooms/, 'Khai phòng thi'], [/shifts/, 'Sửa khung giờ'], [/settings/, 'Sửa thiết lập'], [/restore/, 'Phục hồi dữ liệu'], [/backup/, 'Sao lưu'], [/tasks/, 'Sửa ghi chú'], [/events/, 'Đánh dấu lý do']];
 const NK = { q: '', tu: '', den: '' };
 TRANG['nhat-ky'] = async () => {
   const ds = await lay('activity-log', NK);
@@ -493,7 +512,7 @@ function veDongNhap(l, x, dat, lich) {
 TRANG['thiet-lap'] = async () => {
   const [khungGio, dots, hc, ng, sl] = await Promise.all([lay('shifts'), lay('exam-periods'), lay('settings/office-hours'), lay('settings/warning-thresholds'), lay('system/backups')]);
   const oKhung = (k = {}) => [oKy(k.loai_ky_thi), oHe(k.he, { trong: 'Dùng chung cho cả hai hệ', can: false }), { k: 'ma_ca', ten: 'Mã ca', gt: k.ma_ca, can: true }, { k: 'gio_bat_dau', ten: 'Giờ bắt đầu', kieu: 'time', gt: gioVn(k.gio_bat_dau), can: true }, { k: 'hieu_luc_tu', ten: 'Áp dụng từ ngày', kieu: 'date', gt: k.hieu_luc_tu ?? homNay(), can: true }, { k: 'hieu_luc_den', ten: 'Đến ngày', kieu: 'date', gt: k.hieu_luc_den }, k.id && { k: 'ly_do', ten: 'Lý do', can: true }];
-  const oDot = (d) => [{ k: 'ten_dot', ten: 'Tên đợt thi', gt: d.ten_dot, can: true }, { k: 'hoc_ky', ten: 'Học kỳ', gt: d.hoc_ky, can: true }, oKy(d.loai_ky_thi), oHe(d.he), { k: 'so_nguoi_moi_ca', ten: 'Số người cần cho mỗi ca', kieu: 'number', min: 1, max: 99, gt: d.so_nguoi_moi_ca, goiY: 'Để trống thì chỉ hiện số người đã có, không báo thiếu.' }, { k: 'so_ngay_gap', ten: 'Số ngày trước ngày thi được coi là gấp', kieu: 'number', min: 0, max: 30, gt: d.so_ngay_gap, can: true }, { k: 'ky_hieu_phu', ten: 'Ký hiệu phụ của nhãn ca', gt: d.ky_hieu_phu }, { k: 'ly_do', ten: 'Lý do', can: true }];
+  const oDot = (d) => [{ k: 'ten_dot', ten: 'Tên đợt thi', gt: d.ten_dot, can: true }, { k: 'hoc_ky', ten: 'Học kỳ', gt: d.hoc_ky, can: true }, oKy(d.loai_ky_thi), oHe(d.he), { k: 'so_nguoi_moi_ca', ten: 'Số người cần cho mỗi ca', kieu: 'number', min: 1, max: 99, gt: d.so_nguoi_moi_ca, goiY: 'Chỉ dùng để báo thiếu người khi ca chưa khai đủ phòng. Khai phòng ở mục Lịch thi.' }, { k: 'so_ngay_gap', ten: 'Số ngày trước ngày thi được coi là gấp', kieu: 'number', min: 0, max: 30, gt: d.so_ngay_gap, can: true }, { k: 'ky_hieu_phu', ten: 'Ký hiệu phụ của nhãn ca', gt: d.ky_hieu_phu }, { k: 'ly_do', ten: 'Lý do', can: true }];
   const NG = { TY_LE_HUY: 'Hay hủy, đổi ca: tỷ lệ từ (%)', SO_LAN_HUY: 'Hay hủy, đổi ca: số lần từ', TY_LE_TRE: 'Hay đi trễ: tỷ lệ từ (%)', SO_LAN_TRE: 'Hay đi trễ: số lần từ', SO_LAN_VANG: 'Từng vắng: số lần từ', SO_CA_TOI_THIEU: 'Số ca tối thiểu để nêu ý kiến' };
   const theo = (he) => khungGio.filter((k) => k.he === he);
   const bangKhung = (ds) => (ds.length ? bang(['Kỳ thi', 'Ca', 'Bắt đầu', 'Áp dụng', ''], ds.map((k) => h('tr', h('td', KY[k.loai_ky_thi]), h('td', k.ma_ca), h('td', gioVn(k.gio_bat_dau)), h('td', `từ ${ngayVn(k.hieu_luc_tu)}${k.hieu_luc_den ? ` đến ${ngayVn(k.hieu_luc_den)}` : ''}`), h('td', nut('Sửa', () => hopForm('Sửa khung giờ', oKhung(k), async (d) => { await sua(`shifts/${k.id}`, d); await ve(); }), 'nho'))))) : trong('Chưa khai.'));

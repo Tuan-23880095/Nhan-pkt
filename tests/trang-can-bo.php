@@ -27,32 +27,111 @@ $k->post('auth/email-code', ['email' => 'an@hcmus.edu.vn']);
 kiem('Xin mã lại ngay thì phải đợi', $k->ma === 429);
 $ma = ma_trong_thu('an@hcmus.edu.vn');
 kiem('API không trả mã ra ngoài', !str_contains($k->tho, $ma));
-$sai = $ma === '000000' ? '111111' : '000000';
-for ($i = 0; $i < 5; $i++) {
+kiem('Mã có đúng 4 số', preg_match('/^\d{4}$/', $ma) === 1, $ma);
+$sai = $ma === '0000' ? '1111' : '0000';
+for ($i = 0; $i < 3; $i++) {
     $r = $k->post('auth/verify-email', ['email' => 'an@hcmus.edu.vn', 'ma' => $sai]);
 }
 $k->post('auth/verify-email', ['email' => 'an@hcmus.edu.vn', 'ma' => $ma]);
-kiem('Sai 5 lần thì mã đúng cũng hết hiệu lực', $k->ma === 422 && $r['ma'] === 'MA_HET', $r);
+kiem('Sai 3 lần thì mã đúng cũng hết hiệu lực', $k->ma === 422 && $k->get('me')['ma'] === 'CHUA_DANG_NHAP', $r);
 gio('2026-12-21 10:02:00');
 $k->post('auth/email-code', ['email' => 'an@hcmus.edu.vn']);
 $ma = ma_trong_thu('an@hcmus.edu.vn');
 gio('2026-12-21 10:13:00');
 $k->post('auth/verify-email', ['email' => 'an@hcmus.edu.vn', 'ma' => $ma]);
 kiem('Mã hết hạn sau 10 phút', $k->ma === 422);
-$k->post('auth/complete', ['email' => 'an@hcmus.edu.vn', 've' => 'gia', 'mat_khau_moi' => 'mat-khau-cb-1']);
-kiem('Không có vé thì không đặt được mật khẩu', $k->ma === 403);
-[$an, $r] = dang_ky('an@hcmus.edu.vn');
-kiem('Email có trong danh mục dùng được ngay', $r['trang_thai'] === 'HOAT_DONG' && $an->get('me')['can_bo']['ma_can_bo'] === 'CB01', $r);
-[$binh, $r] = dang_ky('binh@hcmus.edu.vn', ['ma_can_bo' => 'CB02', 'ho_ten' => 'Trần Thị Bình']);
-$binh->get('me');
-kiem('Email lạ phải chờ duyệt', $r['trang_thai'] === 'CHO_DUYET' && $binh->ma === 401, $r);
-$binh->post('auth/login', ['ten_dang_nhap' => 'binh@hcmus.edu.vn', 'mat_khau' => 'mat-khau-cb-1']);
-kiem('Chưa duyệt thì không đăng nhập được', $binh->ma >= 400);
-$tk = array_values(array_filter($a->get('accounts'), fn($t) => $t['trang_thai'] === 'CHO_DUYET'))[0];
-$a->post("accounts/{$tk['id']}/approve", ['can_bo_id' => $cb['CB02']]);
-kiem('Duyệt tài khoản', $a->ma === 200, $a->tho);
-$binh->post('auth/login', ['ten_dang_nhap' => 'binh@hcmus.edu.vn', 'mat_khau' => 'mat-khau-cb-1']);
-kiem('Duyệt xong đăng nhập được', $binh->ma === 200, $binh->tho);
+$an = vao_can_bo('an@hcmus.edu.vn');
+$r = $an->get('me');
+kiem('Nhập đúng mã là vào, email có trong danh mục được nhận ra ngay', $an->ma === 200 && $r['can_bo']['ma_can_bo'] === 'CB01', $r);
+$k->post('auth/verify-email', ['email' => 'an@hcmus.edu.vn', 'ma' => ma_trong_thu('an@hcmus.edu.vn')]);
+kiem('Mã chỉ dùng một lần', $k->ma === 422);
+foreach (['auth/complete', 'auth/login'] as $d) {
+    $k->post($d, ['email' => 'an@hcmus.edu.vn', 'ten_dang_nhap' => 'an@hcmus.edu.vn', 'mat_khau' => '!', 've' => 'x', 'mat_khau_moi' => 'mat-khau-cb-1']);
+    kiem("Cán bộ không vào được bằng mật khẩu ($d)", $k->ma === 401, $k->tho);
+}
+
+// ---------- Nhận diện khi đăng ký ca đầu tiên ----------
+kiem('Khai phòng', count(khai_phong($a, '2026-12-28', '3', 'CHINH_QUY', ['E101' => 2, 'E102' => 1, 'E103' => null])) === 3 && $a->ma === 200, $a->tho);
+khai_phong($a, '2026-12-28', '3', 'CHINH_QUY', ['E101' => 4]);
+kiem('Quá 3 người một phòng thì không khai được', $a->ma === 422, $a->tho);
+$dt = fn(string $phong, array $them = []) => ['loai' => 'DANG_KY', 'ngay_thi' => '2026-12-28', 'ca_thi_ma' => '3', 'loai_ky_thi' => 'CUOI_KY', 'he' => 'CHINH_QUY', 'ky_hieu_phu' => '', 'phong' => $phong] + $them;
+$binh = vao_can_bo('binh@hcmus.edu.vn');
+$r = $binh->get('me');
+kiem('Email lạ vào xem được lịch, chưa gắn với ai', $r['can_bo'] === null && count($binh->get('me/exam-slots')['ca']) === 5, $r);
+kiem('Chỉ vào xem thì chưa có thông báo', !array_filter($a->get('notifications')['CHO'], fn($t) => str_contains($t['noi_dung'], 'binh@')));
+foreach ([['ma_can_bo' => 'CB02', 'ho_ten' => 'Trần Thị Bình'], ['ma_can_bo' => 'CB02', 'ho_ten' => 'Trần Thị Bình', 'so_dien_thoai' => '12345'], ['ho_ten' => 'Trần Thị Bình', 'so_dien_thoai' => '0900000002']] as $x) {
+    $binh->post('me/requests', $dt('E101', $x));
+    kiem('Thiếu mã, thiếu hoặc sai số điện thoại thì không gửi được', $binh->ma === 422, $binh->tho);
+}
+$y = $binh->post('me/requests', $dt('E101', ['ma_can_bo' => 'cb02', 'ho_ten' => 'tran thi  binh', 'so_dien_thoai' => '+84 900 000 002']));
+kiem('Khớp mã và tên thì tự nhận diện', $binh->ma === 200 && $binh->get('me')['can_bo'] == ['ma_can_bo' => 'CB02', 'ho_ten' => 'Trần Thị Bình', 'so_dien_thoai' => '0900000002'], $binh->tho);
+kiem('Tự nhận diện vẫn phải chờ duyệt ca', $y['trang_thai'] === 'CHO' && !$binh->get('me')['phan_cong']);
+$tb = array_values(array_filter($a->get('notifications')['CHO'], fn($t) => $t['inbox_id'] === $y['id']))[0];
+kiem('Thông báo kèm kết quả tự rà và số điện thoại', array_column($tb['tu_ra'], 0) === [true, true, true] && str_contains($tb['noi_dung'], '0900000002') && str_contains($tb['noi_dung'], 'phòng E101'), $tb);
+$gia = vao_can_bo('gia.mao@hcmus.edu.vn');
+$y2 = $gia->post('me/requests', $dt('E102', ['ma_can_bo' => 'CB01', 'ho_ten' => 'Nguyễn Văn An', 'so_dien_thoai' => '0900000009']));
+$r = $gia->get('me');
+kiem('Mã đã gắn email khác thì không tự nhận, không thấy lịch của người đó', $gia->ma === 200 && $r['can_bo'] === null && $r['phan_cong'] === [] && $y2['trang_thai'] === 'CHO', $r);
+xac_nhan($a, ['id' => $y2['id']]);
+kiem('Chưa xác nhận người gửi thì không duyệt được ca', $a->ma === 409 && str_contains($a->tho, 'CHUA_KHOP'), $a->tho);
+$tb = array_values(array_filter($a->get('notifications')['CHO'], fn($t) => $t['inbox_id'] === $y2['id']))[0];
+kiem('Tự rà nói rõ lý do vướng', $tb['tu_ra'][0][0] === false && str_contains($tb['tu_ra'][0][1], 'email khác'), $tb);
+$gia->post('me/requests', ['loai' => 'HUY_CA', 'phan_cong_id' => 'x', 'ly_do' => 'x']);
+kiem('Chưa nhận diện thì không xin hủy được', $gia->ma === 403);
+$tk = array_values(array_filter($a->get('accounts'), fn($t) => $t['email'] === 'gia.mao@hcmus.edu.vn'))[0];
+$a->put("accounts/{$tk['id']}/status", ['trang_thai' => 'TU_CHOI', 'ly_do' => 'Sai người']);
+$gia->get('me');
+$cu = $gia->ma;
+gio('2026-12-21 10:20:00');
+$gia = vao_can_bo('gia.mao@hcmus.edu.vn');
+$r = $gia->get('me');
+kiem('Từ chối người gửi thì đóng phiên và khép các đăng ký đang chờ', $cu === 401 && $r['yeu_cau'][0]['trang_thai'] === 'KHONG_NHAN' && $r['yeu_cau'][0]['phan_hoi'] === 'Sai người' && $r['khai'] === null, $r);
+them_cb($a, 'CB04', 'Phạm Dung');
+$dung = vao_can_bo('dung@hcmus.edu.vn');
+foreach ([['CB04', 'Người Khác'], ['CB99', 'Phạm Dung'], ['CB03', 'Lê Văn Cường']] as $i => [$m, $t]) {
+    $y3 = $dung->post('me/requests', $dt('E102', ['ma_can_bo' => $m, 'ho_ten' => $t, 'so_dien_thoai' => '0900000004']));
+    kiem('Sai tên, mã lạ, mã có email khác: chờ quản lý', $dung->ma === 200 && $dung->get('me')['can_bo'] === null, $dung->tho);
+    $dung->post("me/requests/{$y3['id']}/withdraw");
+}
+$y3 = $dung->post('me/requests', $dt('E102', ['ma_can_bo' => 'CB04', 'ho_ten' => 'Phạm Dzung', 'so_dien_thoai' => '0900000004']));
+$tk = array_values(array_filter($a->get('accounts'), fn($t) => $t['email'] === 'dung@hcmus.edu.vn'))[0];
+$a->post("accounts/{$tk['id']}/approve", ['can_bo_id' => $tk['goi_y_id']]);
+kiem('Quản lý xác nhận đúng người, phiên đang mở dùng tiếp được', $a->ma === 200 && $dung->get('me')['can_bo']['ma_can_bo'] === 'CB04', $a->tho);
+xac_nhan($a, ['id' => $y3['id']]);
+kiem('Đăng ký gửi trước khi xác nhận vẫn duyệt được cho đúng người', $a->ma === 200 && $dung->get('me')['phan_cong'][0]['phong_thi'] === 'E102', $a->tho);
+
+// ---------- Số người trong phòng ----------
+$s = array_values(array_filter($an->get('me/exam-slots')['ca'], fn($c) => $c['nhan_ca'] === 'DT-CK-28.12-C3'))[0];
+kiem('Lịch hiện số ô trống từng phòng', array_column($s['phong'], 'con_trong', 'phong') === ['E101' => 2, 'E102' => 0, 'E103' => null], $s);
+$cuong = vao_can_bo('cuong@hcmus.edu.vn');
+foreach (['E102' => 409, 'E103' => 409, 'E999' => 422] as $p => $ma_loi) {
+    $cuong->post('me/requests', $dt($p, ['so_dien_thoai' => '0900000003']));
+    kiem("Phòng đủ người, chưa mở hoặc không có thì không đăng ký được ($p)", $cuong->ma === $ma_loi, $cuong->tho);
+}
+$yc = $cuong->post('me/requests', $dt('E101', ['so_dien_thoai' => '0900000003']));
+khai_phong($a, '2026-12-28', '3', 'CHINH_QUY', ['e 101' => 1, 'E102' => 1, 'E103' => null]);
+xac_nhan($a, ['id' => $y['id']]);
+kiem('Duyệt người thứ nhất', $a->ma === 200, $a->tho);
+xac_nhan($a, ['id' => $yc['id']]);
+kiem('Duyệt người thứ hai vào phòng chỉ cần một người thì bị chặn', $a->ma === 409 && str_contains($a->tho, 'DU_NGUOI'), $a->tho);
+$a->put('exam-rooms', ['phong' => []] + $dt(''));
+kiem('Bỏ phòng đang có người hoặc sửa không lý do thì bị chặn', $a->ma === 422, $a->tho);
+khai_phong($a, '2026-12-28', '3', 'CHINH_QUY', ['E102' => 1]);
+kiem('Không bỏ được phòng đang có người', $a->ma === 409, $a->tho);
+$ids = [];
+foreach (['CB05', 'CB06', 'CB07'] as $m) {
+    $ids[] = them_cb($a, $m, "Người $m");
+    $r = $a->post('assignments', ['can_bo_id' => end($ids), 'ngay_thi' => '2026-12-28', 'ca_thi_ma' => '3', 'he' => 'CHINH_QUY', 'loai_ky_thi' => 'CUOI_KY', 'phong_thi' => 'E101']);
+}
+kiem('Quản lý cũng không xếp được người thứ tư vào một phòng', $a->ma === 409, $a->tho);
+$r = $a->post('assignments', ['can_bo_id' => $ids[2], 'ngay_thi' => '2026-12-28', 'ca_thi_ma' => '3', 'he' => 'CHINH_QUY', 'loai_ky_thi' => 'CUOI_KY', 'phong_thi' => 'E103']);
+$a->put("assignments/{$r['id']}", ['phong_thi' => 'E 101', 'ly_do' => 'Thử']);
+kiem('Chuyển phòng cũng bị chặn ở 3 người', $a->ma === 409, $a->tho);
+foreach ($a->get('timeline?tu=2026-12-28&den=2026-12-28')['ca'][0]['nguoi'] as $p) {
+    $a->put("assignments/{$p['id']}/cancel", ['ly_do' => 'Dọn sau khi thử']);
+}
+$cuong->post("me/requests/{$yc['id']}/withdraw");
+khai_phong($a, '2026-12-25', '2', 'CHINH_QUY', ['A1' => 2]);
 
 // ---------- TC-35 phân quyền ----------
 $qly = (function () {
@@ -77,12 +156,12 @@ $giao('CB02', '2026-12-25', '2', 'CHINH_QUY');
 $l = $an->get('me/exam-slots');
 $nhan = array_column($l['ca'], 'nhan_ca');
 kiem('TC-43 thấy đủ ca hai hệ', count($l['ca']) === 5 && in_array('DT-CK-25.12-C2', $nhan, true) && in_array('CT-CK-25.12-C2', $nhan, true), $nhan);
-kiem('TC-43 không lộ người coi, giảng viên, số người', !preg_match('/CB02|Bình|giang_day|can_thay|so_nguoi/u', $an->tho), $an->tho);
-kiem('TC-43 không lộ email, điện thoại', !str_contains($an->tho, '@'));
+kiem('TC-43 không lộ người coi, giảng viên', !preg_match('/CB02|Bình|giang_day|can_thay|so_nguoi/u', $an->tho), $an->tho);
+kiem('TC-43 không lộ email, điện thoại', !str_contains($an->tho, '@') && !str_contains($an->tho, '09000'));
 
 // ---------- TC-44, 45 yêu cầu và thông báo ----------
-$dk = ['loai' => 'DANG_KY', 'ngay_thi' => '2026-12-25', 'ca_thi_ma' => '2', 'loai_ky_thi' => 'CUOI_KY', 'he' => 'CHINH_QUY', 'ky_hieu_phu' => ''];
-gio('2026-12-21 10:15:00');
+$dk = ['loai' => 'DANG_KY', 'ngay_thi' => '2026-12-25', 'ca_thi_ma' => '2', 'loai_ky_thi' => 'CUOI_KY', 'he' => 'CHINH_QUY', 'ky_hieu_phu' => '', 'phong' => 'A1', 'so_dien_thoai' => '0900000001'];
+gio('2026-12-21 10:35:00');
 $y = $an->post('me/requests', $dk + ['can_bo_id' => $cb['CB03']]);
 kiem('Đăng ký thêm ca', $an->ma === 200 && $y['trang_thai'] === 'CHO' && $y['nhan_ca'] === 'DT-CK-25.12-C2', $y);
 $an->post('me/requests', $dk);
@@ -178,7 +257,7 @@ kiem('TC-48 nhật ký tìm được theo nhãn cũ', (bool)array_filter($nk, fn
 
 // ---------- Nhật ký, khóa tài khoản ----------
 $nk = json($a->get('activity-log'));
-kiem('Nhật ký có trình duyệt, không có mật khẩu và mã', str_contains($nk, 'KiemThu/1.0') && !str_contains($nk, 'mat-khau') && !preg_match('/"\d{6}"/', $nk));
+kiem('Nhật ký có trình duyệt, không có mật khẩu và mã', str_contains($nk, 'KiemThu/1.0') && !str_contains($nk, 'mat-khau') && !preg_match('/"\d{4}"/', $nk));
 $tk = array_values(array_filter($a->get('accounts'), fn($t) => $t['email'] === 'binh@hcmus.edu.vn'))[0];
 $a->put("accounts/{$tk['id']}/status", ['trang_thai' => 'KHOA', 'ly_do' => 'Thử']);
 $binh->get('me');
@@ -216,4 +295,23 @@ gio('2027-02-02 09:01:00');
 gui_thu_cho();
 gui_thu_cho();
 kiem('TC-49 hôm sau thư chờ được gửi đúng một lần', $t()['trang_thai'] === 'DA_GUI' && count(array_filter(thu_da_gui(), fn($x) => $x['den'] === 'cho@hcmus.edu.vn')) === 1);
+// ---------- Giới hạn dò mã ----------
+gio('2027-03-01 08:00:00');
+$k = new Khach();
+$dem_sai = 0;
+for ($h = 8; $h < 14 && $dem_sai < 20; $h++) {
+    gio("2027-03-01 $h:00:00");
+    $k->post('auth/email-code', ['email' => 'an@hcmus.edu.vn']);
+    if ($k->ma !== 200) {
+        break;
+    }
+    $sai = ma_trong_thu('an@hcmus.edu.vn') === '0000' ? '1111' : '0000';
+    for ($i = 0; $i < 3; $i++) {
+        $k->post('auth/verify-email', ['email' => ' AN@hcmus.edu.vn', 'ma' => $sai]);
+        $dem_sai++;
+    }
+}
+kiem('Sai quá nhiều lần trong ngày thì không xin được mã nữa', $k->ma === 429 && $dem_sai === 12, [$k->ma, $dem_sai]);
+$an->get('me');
+kiem('Phiên cán bộ hết hạn sau 60 ngày không dùng', $an->ma === 401);
 tong_ket();

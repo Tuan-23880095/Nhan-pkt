@@ -1,6 +1,6 @@
 <?php
 // Nạp dữ liệu bịa để xem thử giao diện: XÓA SẠCH CSDL thử rồi tạo lại. Dùng: php tests/du-lieu-mau.php
-// Quản lý: quanly / mat-khau-thu-1. Cán bộ: an@hcmus.edu.vn / mat-khau-cb-1. Đồng hồ giả đứng ở 09:00 ngày 23/12/2026.
+// Quản lý: quanly / mat-khau-thu-1. Cán bộ: an@hcmus.edu.vn hoặc email bất kỳ đuôi @hcmus.edu.vn, mã nằm trong file thu-thu.jsonl. Đồng hồ giả đứng ở 09:00 ngày 23/12/2026.
 declare(strict_types=1);
 require __DIR__ . '/ho-tro.php';
 
@@ -64,13 +64,21 @@ $chay('POST', 'tasks', ['tieu_de' => 'Họp phân công coi thi', 'nhom_cong_vie
 
 gio('2026-12-23 08:30:00');
 $chay('PUT', "assignments/{$id['Giang24']}/cancel", ['tim_nguoi_thay' => true, 'ly_do' => 'Cán bộ báo ốm']);
-[$an, $r] = dang_ky('an@hcmus.edu.vn');
+foreach ([['24', '1', 'CT_KHAC', ['E101' => 2, 'E102' => 1]], ['24', '2', 'CT_KHAC', ['E201' => 2, 'E202' => 3]], ['25', '2', 'CT_KHAC', ['E101' => 2, 'E102' => 2, 'E103' => null]], ['26', '3', 'CT_KHAC', ['F101' => 2, 'F102' => 3]],
+    ['25', '2', 'CHINH_QUY', ['B1' => 3, 'B2' => 2]], ['28', '1', 'CHINH_QUY', ['B1' => 2, 'B2' => 1, 'B3' => 3]]] as [$n, $ca, $he, $phong]) {
+    khai_phong($a, "2026-12-$n", $ca, $he, $phong);
+}
+foreach ([['Cường24', 'E201'], ['Bình25', 'E101'], ['Khoa25', 'E101'], ['An25', 'B1'], ['Lan25', 'B1'], ['Minh26', 'F101'], ['An28', 'B1'], ['Nga28', 'B2']] as [$ai, $p]) {
+    $chay('PUT', "assignments/{$id[$ai]}", ['phong_thi' => $p, 'ly_do' => 'Dữ liệu mẫu']);
+}
+$an = vao_can_bo('an@hcmus.edu.vn');
 $an->post('me/requests', ['loai' => 'HUY_CA', 'phan_cong_id' => $id['An28'], 'ly_do' => 'Trùng lịch công tác']);
-$an->post('me/requests', ['loai' => 'DANG_KY', 'ngay_thi' => '2026-12-26', 'ca_thi_ma' => '3', 'he' => 'CT_KHAC', 'loai_ky_thi' => 'CUOI_KY', 'ky_hieu_phu' => '']);
+$an->post('me/requests', ['loai' => 'DANG_KY', 'ngay_thi' => '2026-12-26', 'ca_thi_ma' => '3', 'he' => 'CT_KHAC', 'loai_ky_thi' => 'CUOI_KY', 'ky_hieu_phu' => '', 'phong' => 'F102', 'so_dien_thoai' => '0900000001']);
 if ($an->ma >= 400) {
     exit("Yêu cầu của cán bộ: $an->tho\n");
 }
-dang_ky('mau.phuc@hcmus.edu.vn', ['ma_can_bo' => 'MAU11', 'ho_ten' => 'Ngô Hữu Phúc']);
+$phuc = vao_can_bo('mau.phuc@hcmus.edu.vn');
+$phuc->post('me/requests', ['loai' => 'DANG_KY', 'ngay_thi' => '2026-12-28', 'ca_thi_ma' => '1', 'he' => 'CHINH_QUY', 'loai_ky_thi' => 'CUOI_KY', 'ky_hieu_phu' => '', 'phong' => 'B3', 'ma_can_bo' => 'MAU11', 'ho_ten' => 'Ngô Hữu Phúc', 'so_dien_thoai' => '0911111111']);
 $chay('POST', 'inbox/parse', ['noi_dung' => 'Dạ em Lê Văn Cường (MAU03) xin hủy ca 2 ngày 24/12/2026 cuối kỳ hệ chương trình khác ạ', 'nguon_tin' => 'Zalo', 'gui_luc' => '2026-12-23T08:20']);
 $chay('POST', 'inbox/parse', ['noi_dung' => 'Thầy Minh xin đổi ca 3 ngày 26/12 sang ca 4 ngày 28/12', 'nguon_tin' => 'SMS', 'gui_luc' => '2026-12-22T21:10']);
 $chay('POST', 'system/backup');

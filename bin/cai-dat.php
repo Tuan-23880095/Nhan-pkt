@@ -10,6 +10,12 @@ require dirname(__DIR__) . '/app/tai.php';
 foreach (array_filter(array_map('trim', explode(";\n", preg_replace('/^--.*$/m', '', file_get_contents(dirname(__DIR__) . '/sql/schema.sql'))))) as $l) {
     db()->exec(rtrim($l, ';'));
 }
+// Cột thêm sau khi bảng đã có trên máy chủ.
+foreach ([['nguoi_dung', 'khai_so_dien_thoai', 'VARCHAR(20) NULL AFTER khai_ma_can_bo'], ['ma_xac_nhan', 'sai_ngay', 'SMALLINT NOT NULL DEFAULT 0'], ['ma_xac_nhan', 'sai_tu', 'DATETIME NULL']] as [$b, $cot, $kieu]) {
+    if (!gia_tri('SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=? AND column_name=?', [$b, $cot])) {
+        db()->exec("ALTER TABLE $b ADD COLUMN $cot $kieu");
+    }
+}
 foreach ([['audit_log', 'UPDATE'], ['audit_log', 'DELETE'], ['nhat_ky_thao_tac', 'UPDATE'], ['nhat_ky_thao_tac', 'DELETE']] as [$b, $h]) {
     $ten = "{$b}_cam_" . strtolower($h);
     if (!gia_tri('SELECT 1 FROM information_schema.triggers WHERE trigger_schema=DATABASE() AND trigger_name=?', [$ten])) {

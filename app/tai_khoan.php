@@ -1,13 +1,16 @@
 <?php
-// Tài khoản cán bộ: đăng ký bằng email trường, xác nhận bằng mã gửi qua thư, quản lý duyệt (UC-17, BR-21).
+// Tài khoản cán bộ: vào bằng email trường và mã gửi qua thư, tự nhận diện theo danh mục, còn vướng thì quản lý xác nhận (UC-17, BR-21).
 declare(strict_types=1);
 
 const MA_PHUT = 10;          // mã có hiệu lực
-const MA_SAI_TOI_DA = 5;     // số lần nhập sai trước khi mã mất hiệu lực
+// Mã chỉ có 4 số nên số lần thử được giữ rất thấp, tính cho từng mã, từng email và từng địa chỉ mạng.
+const MA_SAI_TOI_DA = 3;     // số lần nhập sai trước khi mã mất hiệu lực
+const MA_SAI_NGAY = 10;      // số lần nhập sai tối đa trong 24 giờ cho một email
+const MA_IP_SAI_GIO = 30;    // số lần nhập sai tối đa mỗi giờ cho một địa chỉ mạng
 const MA_CACH_GIAY = 60;     // khoảng cách giữa hai lần xin mã của một email
 const MA_EMAIL_GIO = 5;      // số mã tối đa mỗi giờ cho một email
 const MA_IP_GIO = 40;        // số mã tối đa mỗi giờ cho một địa chỉ mạng
-const VE_PHUT = 30;          // thời gian đặt mật khẩu sau khi nhập đúng mã
+const MA_IP_NGAY = 60;       // số mã tối đa trong 24 giờ cho một địa chỉ mạng, để một nơi không dùng hết hạn mức thư
 
 function duoi_email(): string
 {
@@ -25,7 +28,11 @@ function mot_gio_truoc(): string
 {
     return bay_gio()->modify('-1 hour')->format('Y-m-d H:i:s');
 }
-/** Bước 1: gửi mã 6 số. Câu trả lời không cho biết email đã có tài khoản hay chưa. */
+function mot_ngay_truoc(): string
+{
+    return bay_gio()->modify('-24 hours')->format('Y-m-d H:i:s');
+}
+/** Bước 1: gửi mã 4 số. Câu trả lời không cho biết email đã có tài khoản hay chưa. */
 function xin_ma(array $d): array
 {
     $email = email_hop_le($d['email'] ?? null);
@@ -37,7 +44,7 @@ function xin_ma(array $d): array
     if ($m['da_gui'] >= $m['toi_da']) {
         throw $het;
     }
-    $ma = sprintf('%06d', random_int(0, 999999));
+    $ma = sprintf('%04d', random_int(0, 9999));
     giao_dich(function () use ($email, $ma) {
         truy_van('INSERT IGNORE INTO ma_xac_nhan (email, gio_dau, gui_luc) VALUES (?,?,?)', [$email, nay(), '2000-01-01 00:00:00']);
         $c = mot('SELECT * FROM ma_xac_nhan WHERE email=? FOR UPDATE', [$email]);
@@ -46,14 +53,17 @@ function xin_ma(array $d): array
             throw new Loi('CHO', "Vừa gửi mã. Hãy đợi $cho giây rồi thử lại.", 429);
         }
         $moi_gio = $c['gio_dau'] < mot_gio_truoc();
-        $ip = gia_tri("SELECT COUNT(*) FROM nhat_ky_thao_tac WHERE hanh_dong='POST auth/email-code' AND ip=? AND ket_qua='OK' AND luc>?", [dia_chi_ip(), mot_gio_truoc()]);
-        if (!$moi_gio && $c['so_lan_gui'] >= MA_EMAIL_GIO || $ip >= MA_IP_GIO) {
-            throw new Loi('QUA_NHIEU', 'Đã xin mã quá nhiều lần. Hãy thử lại sau một giờ.', 429);
+        $ip = fn($tu) => gia_tri("SELECT COUNT(*) FROM nhat_ky_thao_tac WHERE hanh_dong='POST auth/email-code' AND ip=? AND ket_qua='OK' AND luc>?", [dia_chi_ip(), $tu]);
+        if (!$moi_gio && $c['so_lan_gui'] >= MA_EMAIL_GIO || $ip(mot_gio_truoc()) >= MA_IP_GIO || $ip(mot_ngay_truoc()) >= MA_IP_NGAY) {
+            throw new Loi('QUA_NHIEU', 'Đã xin mã quá nhiều lần. Hãy thử lại sau.', 429);
         }
-        truy_van('UPDATE ma_xac_nhan SET ma_bam=?, het_han=?, so_lan_sai=0, ve_bam=NULL, ve_het_han=NULL, gui_luc=?, so_lan_gui=?, gio_dau=? WHERE email=?',
+        if ($c['sai_ngay'] >= MA_SAI_NGAY && $c['sai_tu'] > mot_ngay_truoc()) {
+            throw new Loi('QUA_NHIEU', 'Email này đã nhập sai mã quá nhiều lần. Hãy thử lại vào ngày mai hoặc liên hệ người quản lý.', 429);
+        }
+        truy_van('UPDATE ma_xac_nhan SET ma_bam=?, het_han=?, so_lan_sai=0, gui_luc=?, so_lan_gui=?, gio_dau=? WHERE email=?',
             [password_hash($ma, PASSWORD_DEFAULT), bay_gio()->modify('+' . MA_PHUT . ' minutes')->format('Y-m-d H:i:s'), nay(), $moi_gio ? 1 : $c['so_lan_gui'] + 1, $moi_gio ? nay() : $c['gio_dau'], $email]);
     });
-    $loi = gui_thu($email, 'Mã xác nhận của trang ca thi', "Mã xác nhận của bạn là: $ma\n\nMã có hiệu lực " . MA_PHUT . " phút. Không đưa mã này cho người khác.\nNếu bạn không yêu cầu mã, hãy bỏ qua thư này.");
+    $loi = gui_thu($email, 'Mã vào trang lịch coi thi', "Mã của bạn là: $ma\n\nMã có hiệu lực " . MA_PHUT . " phút. Không đưa mã này cho người khác.\nNếu bạn không yêu cầu mã, hãy bỏ qua thư này.");
     if ($loi) {
         truy_van('UPDATE ma_xac_nhan SET ma_bam=NULL, gui_luc=? WHERE email=?', ['2000-01-01 00:00:00', $email]);
         error_log("nhan-kt thu: $loi");
@@ -64,84 +74,164 @@ function xin_ma(array $d): array
     }
     return ['email' => $email, 'phut' => MA_PHUT];
 }
-/** Bước 2: nhập mã. Đúng thì nhận một vé dùng một lần để đặt mật khẩu. */
+/**
+ * Bước 2: nhập đúng mã là vào thẳng, không có mật khẩu.
+ * Email có trong danh mục thì nhận ra cán bộ ngay. Email lạ vẫn vào xem được lịch, và khai mã cán bộ khi đăng ký ca đầu tiên.
+ */
 function kiem_ma(array $d): array
 {
     $email = email_hop_le($d['email'] ?? null);
     $ma = preg_replace('/\s+/', '', is_string($d['ma'] ?? null) ? $d['ma'] : '');
+    if (gia_tri("SELECT COUNT(*) FROM nhat_ky_thao_tac WHERE hanh_dong='POST auth/verify-email' AND ip=? AND ket_qua='MA_SAI' AND luc>?", [dia_chi_ip(), mot_gio_truoc()]) >= MA_IP_SAI_GIO) {
+        throw new Loi('QUA_NHIEU', 'Nhập sai mã quá nhiều lần. Hãy thử lại sau một giờ.', 429);
+    }
     // Lần nhập sai phải được lưu lại, nên lỗi chỉ ném ra sau khi giao dịch đã ghi xong.
-    $ve = giao_dich(function () use ($email, $ma) {
+    $con = giao_dich(function () use ($email, $ma) {
         $c = mot('SELECT * FROM ma_xac_nhan WHERE email=? FOR UPDATE', [$email]);
         if (!$c || !$c['ma_bam'] || $c['het_han'] <= nay() || $c['so_lan_sai'] >= MA_SAI_TOI_DA) {
-            return null;
+            return 0;
         }
         if (!password_verify($ma, $c['ma_bam'])) {
-            truy_van('UPDATE ma_xac_nhan SET so_lan_sai=so_lan_sai+1 WHERE email=?', [$email]);
+            $moi_ngay = !$c['sai_tu'] || $c['sai_tu'] < mot_ngay_truoc();
+            truy_van('UPDATE ma_xac_nhan SET so_lan_sai=so_lan_sai+1, sai_ngay=?, sai_tu=? WHERE email=?', [$moi_ngay ? 1 : $c['sai_ngay'] + 1, $moi_ngay ? nay() : $c['sai_tu'], $email]);
             return MA_SAI_TOI_DA - $c['so_lan_sai'] - 1;
         }
-        $ve = bin2hex(random_bytes(24));
-        truy_van('UPDATE ma_xac_nhan SET ma_bam=NULL, ve_bam=?, ve_het_han=? WHERE email=?', [hash('sha256', $ve), bay_gio()->modify('+' . VE_PHUT . ' minutes')->format('Y-m-d H:i:s'), $email]);
-        return $ve;
+        truy_van('UPDATE ma_xac_nhan SET ma_bam=NULL, sai_ngay=0, sai_tu=NULL WHERE email=?', [$email]);
+        vao_bang_email($email);
+        return null;
     });
-    if ($ve === null || $ve === 0) {
-        throw new Loi('MA_HET', 'Mã đã hết hiệu lực. Hãy xin mã mới.', 422);
+    if ($con !== null) {
+        throw new Loi('MA_SAI', $con ? "Mã không đúng. Còn $con lần thử." : 'Mã không đúng hoặc đã hết hiệu lực. Hãy gửi lại mã mới.', 422);
     }
-    if (is_int($ve)) {
-        throw new Loi('MA_SAI', "Mã không đúng. Còn $ve lần thử.", 422);
+    return ['ok' => true];
+}
+/** Mở phiên cho một email đã xác nhận; lần đầu thì tạo tài khoản. */
+function vao_bang_email(string $email): void
+{
+    $u = mot('SELECT * FROM nguoi_dung WHERE ten_dang_nhap=? FOR UPDATE', [$email]);
+    if ($u && ($u['vai_tro'] !== 'CAN_BO' || $u['trang_thai'] === 'KHOA')) {
+        throw new Loi('DANG_KHOA', 'Email này không dùng được trên trang cán bộ. Hãy liên hệ người quản lý.', 403);
     }
-    $u = mot("SELECT trang_thai FROM nguoi_dung WHERE ten_dang_nhap=? AND vai_tro='CAN_BO'", [$email]);
-    $cb = mot('SELECT ho_ten FROM can_bo WHERE email=? AND trang_thai_hoat_dong=1', [$email]);
-    return ['ve' => $ve, 'da_co' => $u && $u['trang_thai'] !== 'TU_CHOI', 'ho_ten' => $cb['ho_ten'] ?? null];
+    if (!$u) {
+        $u = ['id' => uuid(), 'ten_dang_nhap' => $email, 'mat_khau_bam' => '!', 'ho_ten' => $email, 'vai_tro' => 'CAN_BO', 'trang_thai' => 'CHO_DUYET', 'can_bo_id' => null, 'created_at' => nay()];
+        chen('nguoi_dung', $u);
+        nguoi_dung_id($u['id']);
+        ghi_log('nguoi_dung', $u['id'], 'INSERT', null, ['email' => $email], 'Cán bộ vào lần đầu bằng mã gửi qua email');
+    }
+    nguoi_dung_id($u['id']);
+    if ($u['trang_thai'] === 'TU_CHOI') {
+        sua('nguoi_dung', $u['id'], ['trang_thai' => 'CHO_DUYET', 'khai_ma_can_bo' => null, 'khai_so_dien_thoai' => null]);
+        $u['trang_thai'] = 'CHO_DUYET';
+    }
+    if ($u['trang_thai'] === 'CHO_DUYET') {
+        $cb = mot('SELECT * FROM can_bo b WHERE email=? AND trang_thai_hoat_dong=1 AND NOT EXISTS (SELECT 1 FROM nguoi_dung n WHERE n.can_bo_id=b.id) FOR UPDATE', [$email]);
+        if ($cb) {
+            gan_tai_khoan($u, $cb, 'Email có trong danh mục cán bộ');
+        }
+    } elseif (!gia_tri('SELECT trang_thai_hoat_dong FROM can_bo WHERE id=?', [$u['can_bo_id']])) {
+        throw new Loi('NGUNG', 'Cán bộ này đang ngừng hoạt động trong danh mục. Hãy liên hệ người quản lý.', 403);
+    }
+    sua('nguoi_dung', $u['id'], ['lan_dang_nhap_cuoi' => nay()]);
+    tao_phien($u['id'], 'CAN_BO');
+}
+
+// ---------- Nhận diện cán bộ ----------
+
+function dien_thoai_hop_le(mixed $s): string
+{
+    $s = preg_replace('/[\s.()-]+/', '', (string)chu(is_scalar($s) ? $s : null, 40));
+    $s = preg_replace('/^(\+84|84(?=\d{9}$))/', '0', $s);
+    if (!preg_match('/^(0\d{9}|\+\d{8,14})$/D', $s)) {
+        throw new Loi('DIEN_THOAI', 'Số điện thoại chưa đúng. Ví dụ: 0901234567.');
+    }
+    return $s;
 }
 /**
- * Bước 3: đặt mật khẩu. Email đã có tài khoản thì là đặt lại mật khẩu.
- * Tài khoản mới: email trùng với email quản lý đã ghi trong danh mục thì dùng được ngay, còn lại chờ quản lý gắn với đúng cán bộ.
+ * Đối chiếu thông tin tự khai với danh mục. Chỉ tự nhận khi mọi thứ đều khớp; còn vướng gì thì trả về lý do để quản lý xem.
+ * @return array{0: ?array, 1: ?string}
  */
-function hoan_tat_tai_khoan(array $d): array
+function tim_trong_danh_muc(string $email, string $ma, string $ten, string $sdt): array
 {
-    $bam = kiem_mat_khau_moi($d['mat_khau_moi'] ?? null);
-    $email = email_hop_le($d['email'] ?? null);
-    return giao_dich(function () use ($d, $bam, $email) {
-        $c = mot('SELECT * FROM ma_xac_nhan WHERE email=? AND ve_bam=? AND ve_het_han>? FOR UPDATE', [$email, hash('sha256', is_string($d['ve'] ?? null) ? $d['ve'] : ''), nay()])
-            ?? throw new Loi('VE', 'Phiên xác nhận email đã hết hạn. Hãy xin mã mới.', 403);
-        $u = mot('SELECT * FROM nguoi_dung WHERE ten_dang_nhap=? FOR UPDATE', [$email]);
-        if ($u && ($u['vai_tro'] !== 'CAN_BO' || $u['trang_thai'] === 'KHOA')) {
-            throw new Loi('DANG_KHOA', 'Tài khoản này đang khóa. Hãy liên hệ người quản lý.', 403);
+    $cb = mot('SELECT * FROM can_bo WHERE ma_can_bo=? FOR UPDATE', [$ma]);
+    if (!$cb) {
+        return [null, 'mã này không có trong danh mục'];
+    }
+    $so_cu = preg_replace('/\D+/', '', (string)$cb['so_dien_thoai']);
+    $vuong = match (true) {
+        khoa_ten(bo_dau($cb['ho_ten'])) !== khoa_ten(bo_dau($ten)) => 'họ tên không khớp với mã trong danh mục',
+        !$cb['trang_thai_hoat_dong'] => 'mã này đang ngừng hoạt động trong danh mục',
+        $cb['email'] && $cb['email'] !== $email, (bool)gia_tri('SELECT 1 FROM nguoi_dung WHERE can_bo_id=?', [$cb['id']]) => 'mã này đã gắn với email khác',
+        (bool)gia_tri('SELECT 1 FROM can_bo WHERE email=? AND id<>?', [$email, $cb['id']]) => 'email này đang ghi cho mã khác trong danh mục',
+        $so_cu !== '' && substr($so_cu, -9) !== substr($sdt, -9) => 'số điện thoại khác với danh mục',
+        default => null
+    };
+    return [$vuong ? null : $cb, $vuong];
+}
+/** Gắn tài khoản với một cán bộ, ghi email đã xác nhận và số điện thoại tự khai vào danh mục và gắn đúng người cho các đăng ký đang chờ. */
+function gan_tai_khoan(array $u, array $cb, string $ly_do): void
+{
+    $moi = ['email' => $u['ten_dang_nhap']] + (empty($u['khai_so_dien_thoai']) ? [] : ['so_dien_thoai' => $u['khai_so_dien_thoai']]);
+    if (array_diff_assoc($moi, $cb)) {
+        sua('can_bo', $cb['id'], $moi);
+        ghi_log('can_bo', $cb['id'], 'UPDATE', $cb, $moi + $cb, $ly_do);
+    }
+    sua('nguoi_dung', $u['id'], ['trang_thai' => 'HOAT_DONG', 'can_bo_id' => $cb['id'], 'ho_ten' => $cb['ho_ten']]);
+    ghi_log('nguoi_dung', $u['id'], 'UPDATE', ['trang_thai' => $u['trang_thai']], ['trang_thai' => 'HOAT_DONG', 'can_bo' => $cb['ma_can_bo']], $ly_do);
+    foreach (tin_cho_cua($u['id']) as $t) {
+        $ds = array_map(fn($n) => $n['trang_thai'] === 'CHO' ? gon_noi_dung(['can_bo_id' => $cb['id'], 'ma_tim' => $cb['ma_can_bo'], 'ten_tim' => $cb['ho_ten']] + $n) : $n, json_decode($t['du_lieu_boc_tach'], true));
+        sua('tin_nhan_inbox', $t['id'], ['du_lieu_boc_tach' => json($ds), 'ly_do_cho_xac_minh' => null] + ($t['co_nghi_van_trung'] ? [] : ['trang_thai_thong_tin' => 'MOI_TIEP_NHAN']));
+    }
+}
+function tin_cho_cua(string $nguoi_dung_id): array
+{
+    return tat_ca("SELECT * FROM tin_nhan_inbox WHERE nguoi_gui_id=? AND trang_thai_thong_tin IN ('MOI_TIEP_NHAN','CHO_XAC_MINH') FOR UPDATE", [$nguoi_dung_id]);
+}
+/**
+ * Người đang đăng nhập là ai trong danh mục, dựa vào mã cán bộ, họ tên và số điện thoại vừa điền.
+ * Trả về cán bộ, hoặc null kèm lý do khi phải chờ quản lý xác nhận.
+ */
+function nhan_dien(array $d): array
+{
+    $u = mot('SELECT * FROM nguoi_dung WHERE id=? FOR UPDATE', [nguoi_dung_id()]);
+    $sdt = dien_thoai_hop_le($d['so_dien_thoai'] ?? null);
+    if ($u['can_bo_id']) {
+        $cb = mot('SELECT * FROM can_bo WHERE id=? FOR UPDATE', [$u['can_bo_id']]);
+        if (!empty($d['ma_can_bo']) && ma_can_bo_hop_le($d['ma_can_bo']) !== $cb['ma_can_bo']) {
+            throw new Loi('MA_KHAC', "Email của bạn đang gắn với mã {$cb['ma_can_bo']}. Nếu chưa đúng, hãy liên hệ người quản lý.", 409);
         }
-        truy_van('UPDATE ma_xac_nhan SET ve_bam=NULL, ve_het_han=NULL WHERE email=?', [$c['email']]);
-        $moi = ['mat_khau_bam' => $bam, 'so_lan_sai' => 0, 'khoa_den' => null];
-        if ($u && $u['trang_thai'] !== 'TU_CHOI') {
-            sua('nguoi_dung', $u['id'], $moi);
-            truy_van('DELETE FROM phien WHERE nguoi_dung_id=?', [$u['id']]);
-            nguoi_dung_id($u['id']);
-            ghi_log('nguoi_dung', $u['id'], 'UPDATE', null, ['email' => $email], 'Đặt lại mật khẩu bằng mã gửi qua email');
-            $tt = $u['trang_thai'];
-        } else {
-            $khop = mot('SELECT id, ma_can_bo, ho_ten FROM can_bo b WHERE email=? AND trang_thai_hoat_dong=1 AND NOT EXISTS (SELECT 1 FROM nguoi_dung n WHERE n.can_bo_id=b.id)', [$email]);
-            $khai = $khop ? ['khai_ma_can_bo' => $khop['ma_can_bo'], 'ho_ten' => $khop['ho_ten']]
-                : ['khai_ma_can_bo' => ma_can_bo_hop_le($d['ma_can_bo'] ?? null), 'ho_ten' => chu($d['ho_ten'] ?? null, 150) ?? throw new Loi('HO_TEN', 'Cần nhập họ tên.')];
-            $tt = $khop ? 'HOAT_DONG' : 'CHO_DUYET';
-            $moi += $khai + ['trang_thai' => $tt, 'can_bo_id' => $khop['id'] ?? null];
-            $id = $u['id'] ?? uuid();
-            $u ? sua('nguoi_dung', $id, $moi) : chen('nguoi_dung', ['id' => $id, 'ten_dang_nhap' => $email, 'vai_tro' => 'CAN_BO', 'created_at' => nay()] + $moi);
-            nguoi_dung_id($id);
-            ghi_log('nguoi_dung', $id, $u ? 'UPDATE' : 'INSERT', null, ['email' => $email, 'trang_thai' => $tt] + $khai, 'Cán bộ đăng ký tài khoản');
-            tao_thong_bao('TAI_KHOAN', "{$khai['ho_ten']} (khai mã {$khai['khai_ma_can_bo']}) đăng ký tài khoản bằng $email" . ($khop ? '. Email có trong danh mục nên tài khoản dùng được ngay' : ', cần xác nhận đúng người'), null, $id);
+        if ($cb['so_dien_thoai'] !== $sdt) {
+            sua('can_bo', $cb['id'], ['so_dien_thoai' => $sdt]);
+            ghi_log('can_bo', $cb['id'], 'UPDATE', $cb, ['so_dien_thoai' => $sdt] + $cb, 'Cán bộ tự cập nhật số điện thoại');
         }
-        if ($tt === 'HOAT_DONG') {
-            tao_phien(nguoi_dung_id());
-        }
-        return ['trang_thai' => $tt];
-    });
+        return [['so_dien_thoai' => $sdt] + $cb, null];
+    }
+    $khai = ['khai_ma_can_bo' => ma_can_bo_hop_le($d['ma_can_bo'] ?? null), 'ho_ten' => chu($d['ho_ten'] ?? null, 150) ?? throw new Loi('HO_TEN', 'Cần nhập họ tên.'), 'khai_so_dien_thoai' => $sdt];
+    $doi = array_diff_assoc($khai, $u);
+    if ($doi) {
+        sua('nguoi_dung', $u['id'], $khai);
+        ghi_log('nguoi_dung', $u['id'], 'UPDATE', array_intersect_key($u, $khai), $khai, 'Cán bộ tự khai thông tin');
+    }
+    [$cb, $vuong] = tim_trong_danh_muc($u['ten_dang_nhap'], $khai['khai_ma_can_bo'], $khai['ho_ten'], $sdt);
+    $cau = "{$khai['ho_ten']} (khai mã {$khai['khai_ma_can_bo']}, điện thoại $sdt) dùng email {$u['ten_dang_nhap']}" . ($cb ? ($cb['so_dien_thoai'] ? '. Khớp danh mục nên hệ thống tự nhận diện' : '. Khớp mã và họ tên nên hệ thống tự nhận diện. Danh mục chưa có số điện thoại để đối chiếu, hãy xem lại email này có đúng người không') : ", cần xác nhận đúng người vì $vuong");
+    if ($cb) {
+        gan_tai_khoan($khai + $u, $cb, 'Tự nhận diện theo mã cán bộ, họ tên và số điện thoại');
+    }
+    $cu = mot('SELECT id, noi_dung FROM thong_bao WHERE tai_khoan_id=? AND da_xem_luc IS NULL ORDER BY created_at DESC LIMIT 1', [$u['id']]);
+    if ($cu) {
+        sua('thong_bao', $cu['id'], ['noi_dung' => $cau]);
+    } elseif ($cb || $doi) {
+        tao_thong_bao('TAI_KHOAN', $cau, null, $u['id']);
+    }
+    return [$cb ? ['so_dien_thoai' => $sdt] + $cb : null, $vuong];
 }
 
 // ---------- Phần của quản lý ----------
 
 function ds_tai_khoan(): array
 {
-    return tat_ca("SELECT u.id, u.ten_dang_nhap email, u.ho_ten, u.khai_ma_can_bo, u.trang_thai, u.can_bo_id, u.lan_dang_nhap_cuoi, u.created_at, b.ma_can_bo, b.ho_ten ten_can_bo, b.trang_thai_hoat_dong,
+    return tat_ca("SELECT u.id, u.ten_dang_nhap email, u.ho_ten, u.khai_ma_can_bo, u.khai_so_dien_thoai, u.trang_thai, u.can_bo_id, u.lan_dang_nhap_cuoi, u.created_at, b.ma_can_bo, b.ho_ten ten_can_bo, b.so_dien_thoai, b.trang_thai_hoat_dong,
         (SELECT id FROM can_bo k WHERE k.ma_can_bo=u.khai_ma_can_bo) goi_y_id
-        FROM nguoi_dung u LEFT JOIN can_bo b ON b.id=u.can_bo_id WHERE u.vai_tro='CAN_BO' ORDER BY u.trang_thai<>'CHO_DUYET', u.ho_ten");
+        FROM nguoi_dung u LEFT JOIN can_bo b ON b.id=u.can_bo_id WHERE u.vai_tro='CAN_BO' ORDER BY u.trang_thai<>'CHO_DUYET' OR u.khai_ma_can_bo IS NULL, u.ho_ten");
 }
 function khoa_hang_tai_khoan(string $id): array
 {
@@ -153,7 +243,7 @@ function duyet_tai_khoan(string $id, array $d): array
     giao_dich(function () use ($id, $d) {
         $u = khoa_hang_tai_khoan($id);
         if ($u['trang_thai'] !== 'CHO_DUYET') {
-            throw new Loi('DA_XONG', 'Tài khoản này không còn chờ duyệt.', 409);
+            throw new Loi('DA_XONG', 'Tài khoản này không còn chờ xác nhận.', 409);
         }
         $cb = mot('SELECT * FROM can_bo WHERE id=? FOR UPDATE', [chu($d['can_bo_id'] ?? null, 36) ?? '']) ?? throw new Loi('CAN_BO', 'Cần chọn cán bộ trong danh mục.');
         if (!$cb['trang_thai_hoat_dong']) {
@@ -170,14 +260,9 @@ function duyet_tai_khoan(string $id, array $d): array
         if ($trung) {
             throw new Loi('TRUNG_EMAIL', "Email này đang ghi cho {$trung['ho_ten']} trong danh mục.", 409);
         }
-        if ($cb['email'] !== $u['ten_dang_nhap']) {
-            sua('can_bo', $cb['id'], ['email' => $u['ten_dang_nhap']]);
-            ghi_log('can_bo', $cb['id'], 'UPDATE', $cb, ['email' => $u['ten_dang_nhap']] + $cb, 'Email đã xác nhận khi duyệt tài khoản');
-        }
-        sua('nguoi_dung', $id, ['trang_thai' => 'HOAT_DONG', 'can_bo_id' => $cb['id'], 'ho_ten' => $cb['ho_ten']]);
-        ghi_log('nguoi_dung', $id, 'UPDATE', ['trang_thai' => $u['trang_thai']], ['trang_thai' => 'HOAT_DONG', 'can_bo' => $cb['ma_can_bo']], 'Duyệt tài khoản cán bộ');
+        gan_tai_khoan($u, $cb, 'Quản lý xác nhận đúng cán bộ');
         $tb = tich_thong_bao('tai_khoan_id', $id);
-        xep_thu($u['ten_dang_nhap'], 'Tài khoản xem lịch coi thi đã được chấp nhận', "Chào {$cb['ho_ten']},\n\nTài khoản của bạn đã được chấp nhận. Bạn đăng nhập bằng email này tại:\n" . dia_chi_trang_can_bo(), $tb[0] ?? null);
+        xep_thu($u['ten_dang_nhap'], 'Đã xác nhận thông tin cán bộ của bạn', "Chào {$cb['ho_ten']},\n\nThông tin cán bộ của bạn đã được xác nhận. Kết quả từng đăng ký coi thi sẽ được báo riêng. Xem lịch của bạn tại:\n" . dia_chi_trang_can_bo(), $tb[0] ?? null);
     });
     return ds_tai_khoan();
 }
@@ -199,6 +284,13 @@ function doi_trang_thai_tai_khoan(string $id, array $d): array
         ghi_log('nguoi_dung', $id, 'UPDATE', ['trang_thai' => $u['trang_thai']], ['trang_thai' => $tt], $ly_do);
         if ($u['trang_thai'] === 'CHO_DUYET') {
             tich_thong_bao('tai_khoan_id', $id);
+            foreach (tin_cho_cua($id) as $t) {
+                // Người gửi không được xác nhận thì các đăng ký đang chờ của họ cũng khép lại, kèm lý do.
+                $ds = array_map(fn($n) => ['trang_thai' => 'BO_QUA', 'phan_hoi' => $ly_do] + $n, json_decode($t['du_lieu_boc_tach'], true));
+                sua('tin_nhan_inbox', $t['id'], ['du_lieu_boc_tach' => json($ds), 'trang_thai_thong_tin' => 'DA_XAC_MINH', 'ly_do_cho_xac_minh' => null]);
+                ghi_log('tin_nhan_inbox', $t['id'], 'UPDATE', ['trang_thai' => 'CHO'], ['trang_thai' => 'BO_QUA'], $ly_do, $t['id']);
+                tich_thong_bao('inbox_id', $t['id']);
+            }
         }
     });
     return ds_tai_khoan();

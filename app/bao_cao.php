@@ -52,6 +52,14 @@ function lich_theo_ngay(array $q): array
         $ca[$k] ??= array_intersect_key($p, array_flip(['loai_ky_thi', 'he', 'ngay_thi', 'ca_thi_ma', 'gio_bat_dau', 'gio_ket_thuc', 'dot_thi_id', 'nhan_ca', 'ky_hieu_phu'])) + ['so_nguoi_can' => null, 'so_lop' => 0, 'so_sinh_vien' => 0, 'nguoi' => [], 'lop' => []];
         $ca[$k]['nguoi'][] = $p;
     }
+    // Khai đủ số người của mọi phòng thì số người cần của ca là tổng các phòng.
+    foreach (phong_theo_ca($q['tu'] ?? '2000-01-01', $q['den'] ?? null) as $k => $ds) {
+        if (isset($ca[$k])) {
+            $ca[$k]['phong'] = array_values($ds);
+            $so = array_column($ds, 'so_can');
+            $ca[$k]['so_nguoi_can'] = in_array(null, $so, true) ? $ca[$k]['so_nguoi_can'] : array_sum($so);
+        }
+    }
     foreach (ds_vi_tri() as $v) {
         if (isset($ca[khoa_ca($v)]) && !$v['da_qua']) {
             $ca[khoa_ca($v)]['can_thay'] = ($ca[khoa_ca($v)]['can_thay'] ?? 0) + 1;

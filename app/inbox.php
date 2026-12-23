@@ -326,6 +326,9 @@ function xac_nhan_tin(array $d): array
             if (empty($d['bo_qua']) && da_bat_dau(['gio_bat_dau' => $ds[$i]['gio_cua_ca'][0]] + $ds[$i])) {
                 throw new Loi('DA_QUA', 'Ca này đã bắt đầu hoặc đã qua nên không duyệt được nữa.', 409);
             }
+            if (empty($d['bo_qua']) && !$ds[$i]['can_bo_id']) {
+                throw new Loi('CHUA_KHOP', 'Người gửi chưa được xác nhận là ai. Hãy xác nhận ở mục Tài khoản cán bộ trước.', 409);
+            }
         }
         $kq = [];
         if (!empty($d['bo_qua'])) {
@@ -367,6 +370,9 @@ function luu_noi_dung(array $n, array $d, array $t): array
     }
     $ly_do = 'Tin nhắn ' . ($t['nguon_tin'] ?? '') . ': ' . mb_strtolower(YEU_CAU_TIN[$n['yeu_cau']]) . ($them ? ". $them" : '');
     if ($n['yeu_cau'] === 'DANG_KY') {
+        if ($t['nguoi_gui_id']) {
+            kiem_phong(ca_trong_lich($n['ngay_thi'], $n['ca_thi_ma'], $n['loai_ky_thi'], $n['he'], null, (string)$n['ky_hieu_phu']), $n['phong_thi'], [], true);
+        }
         $p = tao_pc(array_intersect_key($n, array_flip(['ngay_thi', 'ca_thi_ma', 'loai_ky_thi', 'he', 'ky_hieu_phu', 'can_bo_id', 'phong_thi'])) + ['bo_tri_khan_cap' => $khan, 'ly_do' => $ly_do], '', $t['id']);
         return ['ban_ghi_id' => $p['id'], 'loai' => 'PHAN_CONG', 'tom_tat' => "Đã phân công {$p['ho_ten']} coi " . ten_ca($p)];
     }

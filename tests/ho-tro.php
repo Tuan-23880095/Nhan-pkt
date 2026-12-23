@@ -118,16 +118,22 @@ function them_cb(Khach $a, string $ma, string $ten, ?string $email = null): stri
 }
 function ma_trong_thu(string $email): ?string
 {
-    $ds = array_values(array_filter(thu_da_gui(), fn($t) => $t['den'] === $email && preg_match('/là: \d{6}/u', $t['noi_dung'])));
-    return $ds && preg_match('/là: (\d{6})/u', end($ds)['noi_dung'], $m) ? $m[1] : null;
+    $ds = array_values(array_filter(thu_da_gui(), fn($t) => $t['den'] === $email && preg_match('/là: \d{4}\s/u', $t['noi_dung'])));
+    return $ds && preg_match('/là: (\d{4})\s/u', end($ds)['noi_dung'], $m) ? $m[1] : null;
 }
-/** Đăng ký tài khoản cán bộ trọn ba bước. */
-function dang_ky(string $email, array $them = []): array
+/** Vào trang cán bộ bằng mã gửi qua email. */
+function vao_can_bo(string $email): Khach
 {
     $k = new Khach();
     $k->post('auth/email-code', ['email' => $email]);
-    $v = $k->post('auth/verify-email', ['email' => $email, 'ma' => ma_trong_thu($email)]);
-    return [$k, $k->post('auth/complete', ['email' => $email, 've' => $v['ve'] ?? '', 'mat_khau_moi' => 'mat-khau-cb-1'] + $them)];
+    $k->post('auth/verify-email', ['email' => $email, 'ma' => ma_trong_thu($email)]);
+    return $k;
+}
+/** Khai phòng cho một ca: ['E101' => 2, ...]. */
+function khai_phong(Khach $a, string $ngay, string $ca, string $he, array $phong, string $ky = 'CUOI_KY', string $ly_do = 'Thử'): mixed
+{
+    return $a->put('exam-rooms', ['ngay_thi' => $ngay, 'ca_thi_ma' => $ca, 'loai_ky_thi' => $ky, 'he' => $he, 'ky_hieu_phu' => '', 'ly_do' => $ly_do,
+        'phong' => array_map(fn($p, $n) => ['phong' => (string)$p, 'so_can' => $n], array_keys($phong), $phong)]);
 }
 function dan(Khach $a, string $tin, array $them = []): array
 {
