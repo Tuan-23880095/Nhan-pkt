@@ -29,7 +29,8 @@ function tu_ra(array $t): array
     $x = doi_chieu($n, $t);
     $p = phong_theo_ca($n['ngay_thi'], $n['ngay_thi'])[khoa_ca($n)][khoa_phong($n['phong_thi'])] ?? null;
     $trong = con_trong($p);
-    return [[true, 'Khớp danh mục cán bộ'], ...array_map(fn($l) => [false, $l], $x['loi']), $x['xung_dot'] ? [false, $x['xung_dot']] : [true, 'Không trùng ca'],
+    $email = gia_tri('SELECT ten_dang_nhap FROM nguoi_dung WHERE id=? AND can_bo_id IS NULL', [$t['nguoi_gui_id']]);
+    return [$email ? [null, "Khớp mã và họ tên, danh mục chưa có số điện thoại. Duyệt là xác nhận $email đúng người"] : [true, 'Khớp danh mục cán bộ'], ...array_map(fn($l) => [false, $l], $x['loi']), $x['xung_dot'] ? [false, $x['xung_dot']] : [true, 'Không trùng ca'],
         $trong === null ? [null, 'Phòng chưa khai số người'] : ($trong ? [true, "Phòng {$p['phong']} còn $trong chỗ"] : [false, "Phòng {$p['phong']} đã đủ người"]), ...(!empty($p['cho_thay']) ? [[null, 'Phòng này đang có người xin hủy chờ thay']] : [])];
 }
 /** Mọi ca của học kỳ. Chỉ gồm thông tin ca, lớp và số chỗ, không có giảng viên hay tên người coi khác. */
@@ -106,7 +107,8 @@ function toi_gui_yeu_cau(array $d): array
     return giao_dich(function () use ($d, $loai, $ly_do) {
         // Khóa theo người gửi: hai lần bấm liền nhau không tạo hai yêu cầu.
         truy_van('SELECT id FROM nguoi_dung WHERE id=? FOR UPDATE', [nguoi_dung_id()]);
-        [$cb, $vuong] = $loai === 'HUY_CA' ? [cb_cua_toi(), null] : nhan_dien($d);
+        [$cb, $vuong, $tam] = $loai === 'HUY_CA' ? [cb_cua_toi(), null, false] : nhan_dien($d);
+        $chac = $cb && !$tam ? $cb['id'] : null;
         $ai = $cb ?? ['id' => null] + mot('SELECT khai_ma_can_bo ma_can_bo, ho_ten, khai_so_dien_thoai so_dien_thoai FROM nguoi_dung WHERE id=?', [nguoi_dung_id()]);
         $cho = toi_yeu_cau(true);
         if (count($cho) >= TOI_DA_CHO) {
@@ -123,11 +125,11 @@ function toi_gui_yeu_cau(array $d): array
         } else {
             $c = ca_trong_lich(ngay_hop_le($d['ngay_thi'] ?? null, 'Ngày thi'), ma_ca_chuan($d['ca_thi_ma'] ?? null) ?? throw new Loi('MA_CA', 'Cần chọn ca thi.'),
                 trong_ds($d['loai_ky_thi'] ?? null, KY_THI, 'Loại kỳ thi'), trong_ds($d['he'] ?? null, HE, 'Hệ'), null, isset($d['ky_hieu_phu']) ? (string)$d['ky_hieu_phu'] : null);
-            $co = pc_khop($cb['id'] ?? '-', $c['ngay_thi'], $c['ca_thi_ma'], $c['loai_ky_thi'], $c['he'], null, phu_cua($c));
+            $co = pc_khop($chac ?? '-', $c['ngay_thi'], $c['ca_thi_ma'], $c['loai_ky_thi'], $c['he'], null, phu_cua($c));
             if (array_filter($co, fn($p) => $p['vai_tro'] === 'CHINH')) {
                 throw new Loi('DA_CO', 'Ca này đã có trong lịch coi thi của bạn.', 409);
             }
-            $trung_gio = !$cb ? [] : tim_xung_dot($cb['id'], $c['ngay_thi'], $c['gio_bat_dau'], $c['gio_ket_thuc'], [], khoa_ca($c));
+            $trung_gio = !$chac ? [] : tim_xung_dot($chac, $c['ngay_thi'], $c['gio_bat_dau'], $c['gio_ket_thuc'], [], khoa_ca($c));
             if ($trung_gio) {
                 throw new Loi('XUNG_DOT', 'Bạn đã có ' . implode(', ', array_map('ten_ca', $trung_gio)) . ', trùng giờ hoặc cách dưới ' . CACH_TOI_THIEU_PHUT . ' phút.', 409);
             }

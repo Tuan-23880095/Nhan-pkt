@@ -5,7 +5,7 @@ require __DIR__ . '/ho-tro.php';
 
 gio('2026-12-21 10:00:00'); // thứ Hai
 $a = lam_moi();
-$cb = ['CB01' => them_cb($a, 'CB01', 'Nguyễn Văn An', 'an@hcmus.edu.vn'), 'CB02' => them_cb($a, 'CB02', 'Trần Thị Bình'), 'CB03' => them_cb($a, 'CB03', 'Lê Văn Cường', 'cuong@hcmus.edu.vn')];
+$cb = ['CB01' => them_cb($a, 'CB01', 'Nguyễn Văn An', 'an@hcmus.edu.vn'), 'CB02' => $a->post('staff', ['ma_can_bo' => 'CB02', 'ho_ten' => 'Trần Thị Bình', 'so_dien_thoai' => '0900 000 002'])['id'], 'CB03' => them_cb($a, 'CB03', 'Lê Văn Cường', 'cuong@hcmus.edu.vn')];
 $nhap = function (string $dot, string $he, array $ds) use ($a) {
     $l = nhap_lich_thu($a, $dot, 'CUOI_KY', $he, $ds);
     $a->post("imports/{$l['id']}/confirm");
@@ -99,6 +99,28 @@ $a->post("accounts/{$tk['id']}/approve", ['can_bo_id' => $tk['goi_y_id']]);
 kiem('Quản lý xác nhận đúng người, phiên đang mở dùng tiếp được', $a->ma === 200 && $dung->get('me')['can_bo']['ma_can_bo'] === 'CB04', $a->tho);
 xac_nhan($a, ['id' => $y3['id']]);
 kiem('Đăng ký gửi trước khi xác nhận vẫn duyệt được cho đúng người', $a->ma === 200 && $dung->get('me')['phan_cong'][0]['phong_thi'] === 'E102', $a->tho);
+
+// Danh mục chưa có số điện thoại: chỉ khớp mã và họ tên nên email chưa được gắn cho đến khi quản lý duyệt.
+$cb['CB08'] = them_cb($a, 'CB08', 'Vũ Hạnh');
+$a->post('assignments', ['can_bo_id' => $cb['CB08'], 'ngay_thi' => '2026-12-28', 'ca_thi_ma' => '3', 'he' => 'CHINH_QUY', 'loai_ky_thi' => 'CUOI_KY']);
+$hanh = vao_can_bo('hanh@hcmus.edu.vn');
+$khai8 = ['ma_can_bo' => 'CB08', 'ho_ten' => 'Vũ Hạnh', 'so_dien_thoai' => '0900000008'];
+$y4 = $hanh->post('me/requests', $dt('E101', $khai8));
+$r = $hanh->get('me');
+kiem('Chỉ khớp mã và tên: không gắn email, không lộ lịch của cán bộ đó', $y4['trang_thai'] === 'CHO' && $r['can_bo'] === null && $r['phan_cong'] === [] && !array_filter($hanh->get('me/exam-slots')['ca'], fn($c) => $c['cua_toi'] || $c['trung']), $r);
+$tb = array_values(array_filter($a->get('notifications')['CHO'], fn($t) => $t['inbox_id'] === $y4['id']))[0];
+kiem('Tự rà báo admin xác nhận email và ca bị trùng', !$tb['chua_khop'] && $tb['tu_ra'][0][0] === null && str_contains($tb['tu_ra'][0][1], 'hanh@') && in_array(false, array_column($tb['tu_ra'], 0), true), $tb);
+xac_nhan($a, ['id' => $y4['id']]);
+kiem('Duyệt không thành thì email vẫn chưa được gắn', $a->ma >= 400 && $hanh->get('me')['can_bo'] === null, $a->tho);
+$hanh->post("me/requests/{$y4['id']}/withdraw");
+khai_phong($a, '2026-12-24', '1', 'CT_KHAC', ['C1' => 1]);
+$y4 = $hanh->post('me/requests', ['ngay_thi' => '2026-12-24', 'ca_thi_ma' => '1', 'he' => 'CT_KHAC'] + $dt('C1', $khai8));
+xac_nhan($a, ['id' => $y4['id']]);
+$r = $hanh->get('me');
+kiem('Duyệt ca thì gắn email với cán bộ', $a->ma === 200 && $r['can_bo']['ma_can_bo'] === 'CB08' && count($r['phan_cong']) === 2, $a->tho);
+foreach ($r['phan_cong'] as $p) {
+    $a->put("assignments/{$p['id']}/cancel", ['ly_do' => 'Dọn sau khi thử']);
+}
 
 // ---------- Số người trong phòng ----------
 $s = array_values(array_filter($an->get('me/exam-slots')['ca'], fn($c) => $c['nhan_ca'] === 'DT-CK-28.12-C3'))[0];

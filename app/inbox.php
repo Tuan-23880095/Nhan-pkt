@@ -329,6 +329,9 @@ function xac_nhan_tin(array $d): array
             if (empty($d['bo_qua']) && !$ds[$i]['can_bo_id']) {
                 throw new Loi('CHUA_KHOP', 'Người gửi chưa được xác nhận là ai. Hãy xác nhận ở mục Tài khoản cán bộ trước.', 409);
             }
+            if (empty($d['bo_qua'])) {
+                gan_khi_duyet($t['nguoi_gui_id'], $ds[$i]);
+            }
         }
         $kq = [];
         if (!empty($d['bo_qua'])) {

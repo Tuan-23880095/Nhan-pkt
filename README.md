@@ -52,7 +52,7 @@ Chuyển máy chủ: chép mã nguồn, tạo cấu hình mới, chạy `bin/cai
 
 ## Đăng ký coi thi
 
-Quản lý khai phòng của từng ca và số cán bộ mỗi phòng (1 đến 3) ở mục Lịch thi. Phòng đã khai số người hiện ô trống trên trang cán bộ. Lần đầu bấm ô trống, cán bộ điền mã cán bộ, họ tên, số điện thoại; khớp danh mục thì được nhận diện ngay, còn vướng thì quản lý xác nhận ở mục Tài khoản cán bộ. Mọi đăng ký đều chờ quản lý duyệt ở mục Thông báo.
+Quản lý khai phòng của từng ca và số cán bộ mỗi phòng (1 đến 3) ở mục Lịch thi. Phòng đã khai số người hiện ô trống trên trang cán bộ. Lần đầu bấm ô trống, cán bộ điền mã cán bộ, họ tên, số điện thoại; khớp danh mục (kể cả số điện thoại) thì được nhận diện ngay; danh mục chưa có số điện thoại thì email chỉ được gắn khi quản lý duyệt ca; còn vướng thì quản lý xác nhận ở mục Tài khoản cán bộ. Mọi đăng ký đều chờ quản lý duyệt ở mục Thông báo.
 
 ## Cập nhật bản đang chạy
 

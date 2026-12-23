@@ -188,7 +188,9 @@ function tin_cho_cua(string $nguoi_dung_id): array
 }
 /**
  * Người đang đăng nhập là ai trong danh mục, dựa vào mã cán bộ, họ tên và số điện thoại vừa điền.
- * Trả về cán bộ, hoặc null kèm lý do khi phải chờ quản lý xác nhận.
+ * Trả về [cán bộ, lý do vướng, tạm]. Cán bộ null: phải chờ quản lý xác nhận.
+ * Tạm: mới khớp mã và họ tên vì danh mục chưa có số điện thoại. Đồng nghiệp cũng biết hai thứ này, nên email chỉ được gắn
+ * khi quản lý duyệt; trước đó không cho người gửi biết gì về lịch của cán bộ đó.
  */
 function nhan_dien(array $d): array
 {
@@ -203,7 +205,7 @@ function nhan_dien(array $d): array
             sua('can_bo', $cb['id'], ['so_dien_thoai' => $sdt]);
             ghi_log('can_bo', $cb['id'], 'UPDATE', $cb, ['so_dien_thoai' => $sdt] + $cb, 'Cán bộ tự cập nhật số điện thoại');
         }
-        return [['so_dien_thoai' => $sdt] + $cb, null];
+        return [['so_dien_thoai' => $sdt] + $cb, null, false];
     }
     $khai = ['khai_ma_can_bo' => ma_can_bo_hop_le($d['ma_can_bo'] ?? null), 'ho_ten' => chu($d['ho_ten'] ?? null, 150) ?? throw new Loi('HO_TEN', 'Cần nhập họ tên.'), 'khai_so_dien_thoai' => $sdt];
     $doi = array_diff_assoc($khai, $u);
@@ -212,17 +214,32 @@ function nhan_dien(array $d): array
         ghi_log('nguoi_dung', $u['id'], 'UPDATE', array_intersect_key($u, $khai), $khai, 'Cán bộ tự khai thông tin');
     }
     [$cb, $vuong] = tim_trong_danh_muc($u['ten_dang_nhap'], $khai['khai_ma_can_bo'], $khai['ho_ten'], $sdt);
-    $cau = "{$khai['ho_ten']} (khai mã {$khai['khai_ma_can_bo']}, điện thoại $sdt) dùng email {$u['ten_dang_nhap']}" . ($cb ? ($cb['so_dien_thoai'] ? '. Khớp danh mục nên hệ thống tự nhận diện' : '. Khớp mã và họ tên nên hệ thống tự nhận diện. Danh mục chưa có số điện thoại để đối chiếu, hãy xem lại email này có đúng người không') : ", cần xác nhận đúng người vì $vuong");
-    if ($cb) {
+    $tam = $cb && !$cb['so_dien_thoai'];
+    $cau = "{$khai['ho_ten']} (khai mã {$khai['khai_ma_can_bo']}, điện thoại $sdt) dùng email {$u['ten_dang_nhap']}" . ($cb ? ($tam ? '. Khớp mã và họ tên, danh mục chưa có số điện thoại để đối chiếu nên cần xác nhận email này đúng người' : '. Khớp danh mục nên hệ thống tự nhận diện') : ", cần xác nhận đúng người vì $vuong");
+    if ($cb && !$tam) {
         gan_tai_khoan($khai + $u, $cb, 'Tự nhận diện theo mã cán bộ, họ tên và số điện thoại');
     }
     $cu = mot('SELECT id, noi_dung FROM thong_bao WHERE tai_khoan_id=? AND da_xem_luc IS NULL ORDER BY created_at DESC LIMIT 1', [$u['id']]);
     if ($cu) {
         sua('thong_bao', $cu['id'], ['noi_dung' => $cau]);
-    } elseif ($cb || $doi) {
+    } elseif (!$tam && ($cb || $doi)) { // trường hợp tạm: chính đăng ký ca đã nhờ quản lý xác nhận
         tao_thong_bao('TAI_KHOAN', $cau, null, $u['id']);
     }
-    return [$cb ? ['so_dien_thoai' => $sdt] + $cb : null, $vuong];
+    return [$cb ? ['so_dien_thoai' => $sdt] + $cb : null, $vuong, $tam];
+}
+/** Quản lý duyệt đăng ký của người mới khớp mã và họ tên: từ đây email mới được gắn với cán bộ. */
+function gan_khi_duyet(string $nguoi_dung_id, array $n): void
+{
+    $u = mot('SELECT * FROM nguoi_dung WHERE id=? FOR UPDATE', [$nguoi_dung_id]);
+    if ($u['can_bo_id']) {
+        return;
+    }
+    [$cb, $vuong] = tim_trong_danh_muc($u['ten_dang_nhap'], $n['ma_tim'], $n['ten_tim'], (string)$u['khai_so_dien_thoai']);
+    if ($u['trang_thai'] !== 'CHO_DUYET' || !$cb) {
+        throw new Loi('CHUA_KHOP', 'Chưa xác nhận được người gửi' . ($vuong ? ": $vuong" : '') . '. Hãy xác nhận ở mục Tài khoản cán bộ trước.', 409);
+    }
+    gan_tai_khoan($u, $cb, 'Quản lý duyệt đăng ký coi thi, xác nhận đúng cán bộ');
+    tich_thong_bao('tai_khoan_id', $u['id']);
 }
 
 // ---------- Phần của quản lý ----------
