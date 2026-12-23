@@ -121,6 +121,9 @@ function tao_pc(array $d, string $ly_do_mac_dinh = 'Phân công bằng tay', ?st
             'phong_thi' => chu($d['phong_thi'] ?? null, 50), 'ghi_chu' => chu($d['ghi_chu'] ?? null, 2000), 'yeu_cau_gan_nhat' => 'DANG_KY', 'vai_tro' => $vai, 'co_bo_tri_khan_cap' => $canh_bao ? 1 : 0,
             'trang_thai_thong_tin' => 'DA_XAC_MINH', 'trang_thai_cong_viec' => 'CHUA_LAM', 'created_at' => nay(), 'updated_at' => nay()] + $c;
         unset($c['ky_hieu_phu']);
+        if ($vai === 'CHINH') {
+            kiem_phong($c, $c['phong_thi']);
+        }
         chen('ca_thi_phan_cong', $c);
         ghi_log('ca_thi_phan_cong', $c['id'], 'INSERT', null, $c + ($canh_bao ? ['canh_bao' => $canh_bao] : []), $ly_do, $inbox_id);
         if ($vai === 'CHINH') {
@@ -154,6 +157,9 @@ function cap_nhat_pc(string $id, array $moi, string $ly_do, bool $khan_cap = fal
         if (!$sap_huy && ($doi || cho_thay_nguoi($cu))) {
             $canh_bao = kiem_xung_dot($sau['can_bo_id'], $sau, [$id, ...$bo_qua], $khan_cap);
             $moi['co_bo_tri_khan_cap'] = $canh_bao ? 1 : 0;
+        }
+        if (!$sap_huy && $sau['vai_tro'] === 'CHINH' && ($doi || cho_thay_nguoi($cu) || khoa_phong($sau['phong_thi']) !== khoa_phong($cu['phong_thi']))) {
+            kiem_phong($sau, $sau['phong_thi'], [$id]);
         }
         if ($doi && !$sap_huy) {
             $moi += ['trang_thai_cong_viec' => 'CHUA_LAM', 'trang_thai_thong_tin' => 'DA_CAP_NHAT', 'can_xem_lai' => 0, 'ly_do_xem_lai' => null];

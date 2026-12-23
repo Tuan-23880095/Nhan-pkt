@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 const TEN_COOKIE = 'nhankt_phien';
 const PHIEN_NGAY = 7;
+const PHIEN_NGAY_CAN_BO = 60; // cán bộ vào bằng mã qua thư, giữ lâu để đỡ tốn hạn mức thư
 const LIEN_KET_NGAY = 7;
-// Cán bộ ngừng hoạt động trong danh mục thì mất quyền vào ngay, kể cả phiên đang mở.
-const DUOC_VAO = "u.trang_thai='HOAT_DONG' AND (u.vai_tro='QUAN_LY' OR EXISTS (SELECT 1 FROM can_bo b WHERE b.id=u.can_bo_id AND b.trang_thai_hoat_dong=1))";
+// Cán bộ ngừng hoạt động trong danh mục thì mất quyền vào ngay, kể cả phiên đang mở. Email chưa nhận diện được chỉ xem lịch và gửi đăng ký.
+const DUOC_VAO = "(u.trang_thai='HOAT_DONG' AND (u.vai_tro='QUAN_LY' OR EXISTS (SELECT 1 FROM can_bo b WHERE b.id=u.can_bo_id AND b.trang_thai_hoat_dong=1)) OR u.trang_thai='CHO_DUYET' AND u.vai_tro='CAN_BO')";
 
 function dat_cookie(string $gia_tri, int $het): void
 {
@@ -14,6 +15,10 @@ function dat_cookie(string $gia_tri, int $het): void
         'httponly' => true, 'samesite' => 'Strict']);
 }
 
+function phien_tu_luc(string $vai_tro): string
+{
+    return bay_gio()->modify('-' . ($vai_tro === 'CAN_BO' ? PHIEN_NGAY_CAN_BO : PHIEN_NGAY) . ' days')->format('Y-m-d H:i:s');
+}
 function phien_hien_tai(): ?array
 {
     $ma = $_COOKIE[TEN_COOKIE] ?? '';
@@ -22,35 +27,36 @@ function phien_hien_tai(): ?array
     }
     $bam = hash('sha256', $ma);
     $u = mot('SELECT u.id, u.ten_dang_nhap, u.ho_ten, u.vai_tro, p.hoat_dong_cuoi FROM phien p JOIN nguoi_dung u ON u.id=p.nguoi_dung_id
-        WHERE ' . DUOC_VAO . ' AND p.ma_bam=? AND p.hoat_dong_cuoi > ?',
-        [$bam, bay_gio()->modify('-' . PHIEN_NGAY . ' days')->format('Y-m-d H:i:s')]);
+        WHERE ' . DUOC_VAO . ' AND p.ma_bam=? AND p.hoat_dong_cuoi > IF(u.vai_tro=\'CAN_BO\', ?, ?)',
+        [$bam, phien_tu_luc('CAN_BO'), phien_tu_luc('QUAN_LY')]);
     if (!$u) {
         return null;
     }
     if (strtotime($u['hoat_dong_cuoi']) < bay_gio()->getTimestamp() - 600) {
         truy_van('UPDATE phien SET hoat_dong_cuoi=? WHERE ma_bam=?', [nay(), $bam]);
-        dat_cookie($ma, time() + PHIEN_NGAY * 86400);
+        dat_cookie($ma, time() + ($u['vai_tro'] === 'CAN_BO' ? PHIEN_NGAY_CAN_BO : PHIEN_NGAY) * 86400);
     }
     unset($u['hoat_dong_cuoi']);
     nguoi_dung_id($u['id']);
     return $u;
 }
 
-function tao_phien(string $nguoi_dung_id): void
+function tao_phien(string $nguoi_dung_id, string $vai_tro = 'QUAN_LY'): void
 {
     $ma = bin2hex(random_bytes(32));
-    truy_van('DELETE FROM phien WHERE hoat_dong_cuoi < ?', [bay_gio()->modify('-' . PHIEN_NGAY . ' days')->format('Y-m-d H:i:s')]);
+    truy_van('DELETE FROM phien WHERE hoat_dong_cuoi < ?', [phien_tu_luc('CAN_BO')]);
     chen('phien', ['ma_bam' => hash('sha256', $ma), 'nguoi_dung_id' => $nguoi_dung_id, 'hoat_dong_cuoi' => nay(), 'created_at' => nay()]);
-    dat_cookie($ma, time() + PHIEN_NGAY * 86400);
+    dat_cookie($ma, time() + ($vai_tro === 'CAN_BO' ? PHIEN_NGAY_CAN_BO : PHIEN_NGAY) * 86400);
 }
 
+/** Đăng nhập bằng mật khẩu, chỉ dành cho quản lý. */
 function dang_nhap(array $d): array
 {
     $ten = is_string($d['ten_dang_nhap'] ?? null) ? mb_strtolower(trim($d['ten_dang_nhap'])) : '';
     $mk = is_string($d['mat_khau'] ?? null) ? $d['mat_khau'] : '';
     $sai = new Loi('SAI_DANG_NHAP', 'Thông tin đăng nhập không đúng', 401);
     $kq = giao_dich(function () use ($ten, $mk) {
-        $u = mot('SELECT u.*, ' . DUOC_VAO . ' duoc_vao FROM nguoi_dung u WHERE u.ten_dang_nhap=? FOR UPDATE', [$ten]);
+        $u = mot('SELECT u.*, ' . DUOC_VAO . ' duoc_vao FROM nguoi_dung u WHERE u.ten_dang_nhap=? AND u.vai_tro=\'QUAN_LY\' FOR UPDATE', [$ten]);
         if (!$u) {
             password_verify($mk, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG'); // giữ thời gian trả lời như nhau
             return null;
@@ -66,7 +72,7 @@ function dang_nhap(array $d): array
             return $n >= 5 ? 'KHOA' : null;
         }
         if (!$u['duoc_vao']) {
-            return $u['trang_thai'] === 'CHO_DUYET' ? 'CHO_DUYET' : 'NGUNG'; // chỉ nói ra sau khi mật khẩu đã đúng
+            return 'NGUNG'; // chỉ nói ra sau khi mật khẩu đã đúng
         }
         sua('nguoi_dung', $u['id'], ['so_lan_sai' => 0, 'khoa_den' => null, 'lan_dang_nhap_cuoi' => nay()]);
         tao_phien($u['id']);
@@ -74,9 +80,6 @@ function dang_nhap(array $d): array
     });
     if ($kq === 'KHOA') {
         throw new Loi('TAM_KHOA', 'Đăng nhập sai nhiều lần. Tài khoản tạm khóa 15 phút.', 429);
-    }
-    if ($kq === 'CHO_DUYET') {
-        throw new Loi('CHO_DUYET', 'Tài khoản đang chờ quản lý xác nhận. Bạn sẽ nhận được thư khi tài khoản dùng được.', 403);
     }
     if ($kq === 'NGUNG') {
         throw new Loi('NGUNG', 'Tài khoản này đang bị khóa. Hãy liên hệ người quản lý.', 403);

@@ -318,6 +318,7 @@ function ghi_dang_ky(array $l, array $x, string $ly_do): array
         $c = ['id' => uuid(), 'dot_thi_id' => $l['dot_thi_id'], 'nguon_tao' => 'DANG_KY_EXCEL', 'lan_nhap_id' => $l['id'], 'khoa_dong_excel' => $d['khoa'], 'du_lieu_nhap_goc' => json(['tho' => $d['tho']])] + $g
             + ['vai_tro' => 'CHINH', 'can_bo_ban_dau_id' => $g['can_bo_id'], 'loai_ky_thi' => $l['loai_ky_thi'], 'he' => $l['he'], 'yeu_cau_gan_nhat' => 'DANG_KY', 'co_bo_tri_khan_cap' => $d['khan_cap'] ? 1 : 0,
                 'trang_thai_thong_tin' => 'DA_XAC_MINH', 'trang_thai_cong_viec' => 'CHUA_LAM', 'created_at' => nay(), 'updated_at' => nay()];
+        kiem_phong($c, $c['phong_thi'] ?? null);
         chen('ca_thi_phan_cong', $c);
         ghi_log('ca_thi_phan_cong', $c['id'], 'INSERT', null, $c + ($d['khan_cap'] ? ['canh_bao' => $d['xung_dot']] : []), $ly_do . ($d['khan_cap'] ? " (bố trí khẩn cấp: {$d['khan_cap']})" : ''));
         them_su_kien($c, $c['can_bo_id'], 'DUOC_GIAO');

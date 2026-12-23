@@ -7,8 +7,9 @@ CREATE TABLE IF NOT EXISTS nguoi_dung (
   ho_ten VARCHAR(150) NOT NULL,
   vai_tro VARCHAR(20) NOT NULL COMMENT 'QUAN_LY hoặc CAN_BO; cán bộ chỉ dùng được các địa chỉ me/...',
   can_bo_id CHAR(36) NULL UNIQUE,
-  khai_ma_can_bo VARCHAR(10) NULL COMMENT 'Mã cán bộ người đăng ký tự khai, quản lý kiểm tra khi duyệt',
-  trang_thai VARCHAR(20) NOT NULL COMMENT 'CHO_DUYET, HOAT_DONG, KHOA, TU_CHOI',
+  khai_ma_can_bo VARCHAR(10) NULL COMMENT 'Mã cán bộ tự khai khi đăng ký ca đầu tiên',
+  khai_so_dien_thoai VARCHAR(20) NULL,
+  trang_thai VARCHAR(20) NOT NULL COMMENT 'CHO_DUYET (email chưa nhận ra là cán bộ nào), HOAT_DONG, KHOA, TU_CHOI',
   so_lan_sai SMALLINT NOT NULL DEFAULT 0,
   khoa_den DATETIME NULL,
   lan_dang_nhap_cuoi DATETIME NULL,
@@ -32,14 +33,14 @@ CREATE TABLE IF NOT EXISTS lien_ket_mat_khau (
   CONSTRAINT fk_lk_nguoi FOREIGN KEY (nguoi_dung_id) REFERENCES nguoi_dung(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Mã gửi qua email, chỉ lưu dạng băm. Nhập đúng mã thì đổi lấy vé dùng một lần để đặt mật khẩu.
+-- Mã 4 số gửi qua email, chỉ lưu dạng băm.
 CREATE TABLE IF NOT EXISTS ma_xac_nhan (
   email VARCHAR(150) NOT NULL PRIMARY KEY,
   ma_bam VARCHAR(255) NULL,
   het_han DATETIME NULL,
   so_lan_sai SMALLINT NOT NULL DEFAULT 0,
-  ve_bam CHAR(64) NULL,
-  ve_het_han DATETIME NULL,
+  sai_ngay SMALLINT NOT NULL DEFAULT 0,
+  sai_tu DATETIME NULL,
   gui_luc DATETIME NOT NULL,
   so_lan_gui SMALLINT NOT NULL DEFAULT 0,
   gio_dau DATETIME NOT NULL
@@ -75,6 +76,23 @@ CREATE TABLE IF NOT EXISTS dot_thi (
   so_ngay_gap SMALLINT NOT NULL DEFAULT 2,
   created_at DATETIME NOT NULL,
   CONSTRAINT ck_dot_ngay CHECK (ngay_ket_thuc IS NULL OR ngay_bat_dau IS NULL OR ngay_ket_thuc >= ngay_bat_dau)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Phòng của từng ca và số cán bộ coi thi cần cho mỗi phòng, tối đa 3 người.
+CREATE TABLE IF NOT EXISTS phong_thi_ca (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  dot_thi_id CHAR(36) NOT NULL,
+  ngay_thi DATE NOT NULL,
+  ca_thi_ma VARCHAR(20) NOT NULL,
+  phong VARCHAR(50) NOT NULL,
+  so_can TINYINT NULL COMMENT 'NULL: chưa khai, cán bộ chưa đăng ký được',
+  trang_thai VARCHAR(20) NOT NULL DEFAULT 'HIEU_LUC' COMMENT 'HIEU_LUC, DA_BO',
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  UNIQUE KEY k_phong_ca (dot_thi_id, ngay_thi, ca_thi_ma, phong),
+  KEY k_phong_ngay (ngay_thi),
+  CONSTRAINT ck_phong_so CHECK (so_can BETWEEN 1 AND 3),
+  CONSTRAINT fk_phong_dot FOREIGN KEY (dot_thi_id) REFERENCES dot_thi(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS can_bo (

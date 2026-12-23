@@ -104,6 +104,8 @@ function duong_dan_api(): array
         ['GET', 'exam-slots', fn($q) => cac_ca($q)],
         ['GET', 'exam-slots/suggestions', fn($q) => goi_y_cho_ca($q)],
 
+        ['PUT', 'exam-rooms', fn($q, $d) => luu_phong($d)],
+
         ['GET', 'assignments', fn($q) => ds_pc($q)],
         ['POST', 'assignments', fn($q, $d) => tao_pc($d)],
         ['GET', 'assignments/([\w-]+)', fn($q, $d, $id) => lay_pc($id)],
@@ -159,6 +161,7 @@ function duong_dan_api(): array
         ['GET', 'audit-logs/([\w-]+)', fn($q, $d, $id) => lich_su($id)],
         ['DELETE', 'audit-logs/([\w-]+)', fn() => throw new Loi('BAT_BIEN', 'Dữ liệu lịch sử kiểm toán là bất biến và không thể xóa', 403)],
 
+        ['PUT', 'auth/password', fn($q, $d) => doi_mat_khau($d)],
         ['GET', 'settings/warning-thresholds', fn() => nguong()],
         ['PUT', 'settings/warning-thresholds', fn($q, $d) => luu_nguong($d)],
         ['GET', 'settings/office-hours', fn() => gio_hanh_chinh()],
@@ -195,7 +198,7 @@ function chay_api(string $duong): never
             }
         }
         // Các địa chỉ duy nhất gọi được khi chưa đăng nhập.
-        $mo = ['auth/login' => 'dang_nhap', 'auth/set-password' => 'dat_mat_khau_qua_lien_ket', 'auth/email-code' => 'xin_ma', 'auth/verify-email' => 'kiem_ma', 'auth/complete' => 'hoan_tat_tai_khoan'];
+        $mo = ['auth/login' => 'dang_nhap', 'auth/set-password' => 'dat_mat_khau_qua_lien_ket', 'auth/email-code' => 'xin_ma', 'auth/verify-email' => 'kiem_ma'];
         if ($pt === 'POST' && isset($mo[$duong])) {
             $ten = $d['email'] ?? $d['ten_dang_nhap'] ?? null;
             $thao_tac = ["$pt $duong", is_string($ten) ? $ten : null];
@@ -211,7 +214,6 @@ function chay_api(string $duong): never
         $chung = [
             ['GET', 'auth/me', fn() => $toi],
             ['POST', 'auth/logout', fn() => dang_xuat()],
-            ['PUT', 'auth/password', fn($q, $d) => doi_mat_khau($d)],
         ];
         $rieng = match ($toi['vai_tro']) {
             'QUAN_LY' => duong_dan_api(), 'CAN_BO' => duong_dan_can_bo()

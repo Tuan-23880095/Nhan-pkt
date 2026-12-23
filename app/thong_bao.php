@@ -17,12 +17,13 @@ function tich_thong_bao(string $cot, string $id): array
 function ds_thong_bao(array $q = []): array
 {
     $thu = $cua_tb = [];
+    kho_can_bo(true);
     foreach (tat_ca('SELECT id, thong_bao_id, den, trang_thai, loi, gui_luc FROM thu_cho_gui ORDER BY created_at') as $x) {
         $thu[$x['id']] = $x;
         $cua_tb[$x['thong_bao_id'] ?? ''] = $x;
     }
     $nhom = ['CHO' => [], 'DA_XEM' => [], 'XONG' => []];
-    foreach (tat_ca('SELECT t.*, u.ho_ten nguoi_xem, i.trang_thai_thong_tin, i.du_lieu_boc_tach, i.xu_ly_trung, i.ngoai_gio_hanh_chinh, i.quyet_dinh_ngoai_gio, i.gui_luc, k.trang_thai trang_thai_tai_khoan
+    foreach (tat_ca('SELECT t.*, u.ho_ten nguoi_xem, i.trang_thai_thong_tin, i.du_lieu_boc_tach, i.ly_do_cho_xac_minh, i.xu_ly_trung, i.ngoai_gio_hanh_chinh, i.quyet_dinh_ngoai_gio, i.gui_luc, i.nguoi_gui_id, k.trang_thai trang_thai_tai_khoan
         FROM thong_bao t LEFT JOIN nguoi_dung u ON u.id=t.da_xem_boi_id LEFT JOIN tin_nhan_inbox i ON i.id=t.inbox_id LEFT JOIN nguoi_dung k ON k.id=t.tai_khoan_id ORDER BY t.created_at DESC, t.id LIMIT 5000') as $t) {
         if ($t['loai'] === 'THU_LOI') {
             $tt = ($thu[$t['thu_id']]['trang_thai'] ?? '') === 'LOI' ? 'THU_LOI' : 'XONG';
@@ -34,7 +35,7 @@ function ds_thong_bao(array $q = []): array
         }
         $n = !$t['da_xem_luc'] ? 'CHO' : ($tt === 'CHO' ? 'DA_XEM' : 'XONG');
         if (count($nhom[$n]) < 300) {
-            $nhom[$n][] = ['tinh_trang' => $tt, 'phan_hoi' => $t['inbox_id'] ? $yc['phan_hoi'] : null, 'thu' => $t['thu_id'] ? $thu[$t['thu_id']] ?? null : $cua_tb[$t['id']] ?? null]
+            $nhom[$n][] = ['tinh_trang' => $tt, 'phan_hoi' => $t['inbox_id'] ? $yc['phan_hoi'] : null, 'tu_ra' => $t['inbox_id'] && $tt === 'CHO' ? tu_ra($t) : [], 'chua_khop' => $t['inbox_id'] && $tt === 'CHO' && !json_decode($t['du_lieu_boc_tach'], true)[0]['can_bo_id'], 'thu' => $t['thu_id'] ? $thu[$t['thu_id']] ?? null : $cua_tb[$t['id']] ?? null]
                 + array_intersect_key($t, array_flip(['id', 'loai', 'noi_dung', 'inbox_id', 'tai_khoan_id', 'created_at', 'da_xem_luc', 'nguoi_xem', 'ngoai_gio_hanh_chinh', 'quyet_dinh_ngoai_gio']));
         }
     }

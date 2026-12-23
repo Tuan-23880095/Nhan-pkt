@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Theo thứ tự khóa ngoại: bảng cha trước.
-const BANG_DU_LIEU = ['danh_muc_ca_thi', 'dot_thi', 'can_bo', 'tin_nhan_inbox', 'lan_nhap_excel', 'lich_thi', 'ca_thi_phan_cong', 'vi_tri_can_thay', 'su_kien_coi_thi',
+const BANG_DU_LIEU = ['danh_muc_ca_thi', 'dot_thi', 'phong_thi_ca', 'can_bo', 'tin_nhan_inbox', 'lan_nhap_excel', 'lich_thi', 'ca_thi_phan_cong', 'vi_tri_can_thay', 'su_kien_coi_thi',
     'nguong_canh_bao', 'y_kien_da_an', 'khung_gio_hanh_chinh', 'ngay_nghi', 'ghi_chu_hanh_chinh', 'thong_bao'];
 // Phục hồi chỉ thêm dòng còn thiếu vào các bảng này, không xóa.
 const BANG_CHI_THEM = ['nguoi_dung', 'audit_log', 'nhat_ky_thao_tac'];
