@@ -36,7 +36,7 @@ Tạo `private/nhan-kt/config.php` **ngoài thư mục web**, cùng cấp với 
 ];
 ```
 
-Thư gửi qua Hostinger Mail API. Chưa có `thu` thì thư nằm chờ, các phần khác vẫn chạy.
+Thư gửi qua Hostinger Mail API, hạn mức 100 thư mỗi 24 giờ (đổi bằng khóa `gioi_han` trong `thu`). Chưa có `thu` thì thư nằm chờ, các phần khác vẫn chạy.
 
 ## Cài đặt
 

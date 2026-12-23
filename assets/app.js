@@ -112,9 +112,11 @@ TRANG['tong-quan'] = async () => {
   else if (!t.co_phan_cong) viec.push([h('a', { href: '#/nhap' }, 'Nhập danh sách đăng ký coi thi'), ' hoặc thêm người ở từng ca trong Lịch thi.']);
   if (!t.co_gio_hanh_chinh) viec.push([h('a', { href: '#/thiet-lap' }, 'Khai khung giờ hành chính'), '. Khi chưa khai, tin hủy ca không được kiểm tra giờ gửi.']);
   if (!t.co_thu) viec.push('Chưa cấu hình hộp thư gửi. Cán bộ chưa đăng ký tài khoản được và thư báo đang nằm chờ.');
+  const m = t.han_muc_thu;
+  if (m.sap_het) viec.push(`Đã gửi ${m.da_gui} trên ${m.toi_da} thư trong 24 giờ qua. Khi gần hết, thư báo cho cán bộ sẽ chờ để dành lượt cho mã xác nhận, rồi tự gửi khi có lượt lại.`);
   const o = (so, chu, k, kieu = '') => h('a.o-so', { href: `#/${k}`, lop: so ? kieu : '' }, h('strong', so), h('span', chu));
   const khoi = (ten, ds, dong, k) => ds.length > 0 && the(h('h2', ten, ` (${ds.length})`), h('ul.ds-gon', ds.slice(0, 8).map((x) => h('li', dong(x)))), k && h('a', { href: `#/${k}` }, 'Xem tất cả'));
-  return [viec.length > 0 && the(h('h2', 'Cần thiết lập'), h('ul', viec.map((v) => h('li', v)))),
+  return [viec.length > 0 && the(h('h2', 'Cần lưu ý'), h('ul', viec.map((v) => h('li', v)))),
     h('div.luoi-so', o(t.thong_bao.cho, 'Thông báo đang chờ', 'thong-bao', 'canh'), o(t.so.chua_xac_minh, 'Tin chưa xử lý', 'inbox', 'canh'), o(t.can_thay.length, 'Vị trí cần người thay', 'can-thay', 'gap'),
       o(t.qua_ghi_chu.length, 'Ghi chú quá hạn', 'ghi-chu', 'gap'), o(t.chua_ghi_nhan.length, 'Ca chưa ghi nhận', 'ghi-nhan'), o(t.can_xem_lai.length, 'Phân công cần xem lại', 'tong-quan', 'canh')),
     khoi('Cần người thay', t.can_thay, (v) => [nhan(v), ' ', v.gap && huyHieu('Gấp', 'do'), ` ${v.ten_roi} ${v.ly_do === 'HUY_CA' ? 'xin hủy' : 'đã đổi ca'} · ${moTaCa(v)} `, h('a', { href: `#/can-thay/${v.id}` }, 'Tìm người thay')], 'can-thay'),

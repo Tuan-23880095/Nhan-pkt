@@ -25,7 +25,7 @@ function tong_quan(): array
         WHERE $song AND $dk GROUP BY p.ngay_thi, p.ca_thi_ma, p.loai_ky_thi, p.he, d.ky_hieu_phu ORDER BY p.ngay_thi, gio_bat_dau LIMIT 50", $ts));
     $gc = fn($dk, $ts) => array_map('trinh_bay_ghi_chu', tat_ca(CHON_GHI_CHU . " WHERE $g_song AND $dk ORDER BY $moc_g LIMIT 50", $ts));
     $tb = ds_thong_bao();
-    return ['thong_bao' => ['cho' => count($tb['CHO']), 'chua_duyet' => count($tb['DA_XEM'])], 'co_thu' => co_thu(), 'co_gio_hanh_chinh' => (bool)gio_hanh_chinh()['khung'],
+    return ['thong_bao' => ['cho' => count($tb['CHO']), 'chua_duyet' => count($tb['DA_XEM'])], 'co_thu' => co_thu(), 'han_muc_thu' => han_muc_thu(), 'co_gio_hanh_chinh' => (bool)gio_hanh_chinh()['khung'],
         'so' => ['tong_tin' => (int)$tin['tong'], 'chua_xac_minh' => (int)$tin['cho'], 'chua_lam' => (int)($dem['CHUA_LAM'] ?? 0), 'dang_lam' => (int)($dem['DANG_LAM'] ?? 0),
             'cho_phan_hoi' => (int)($dem['CHO_PHAN_HOI'] ?? 0), 'tam_hoan' => (int)($dem['TAM_HOAN'] ?? 0), 'qua_han' => (int)($dem['QUA_HAN'] ?? 0)],
         'can_thay' => ds_vi_tri(), 'can_xem_lai' => ds_pc(['can_xem_lai' => 1, 'tu' => $hom_nay]),

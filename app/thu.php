@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 const THU_THU_LAI = 3; // BR-25
+const THU_BAO_TRUOC = 20; // báo quản lý khi hạn mức còn chừng này thư
+const THU_DANH_CHO_MA = 10; // phần cuối của hạn mức chỉ dành cho mã xác nhận
+const HET_HAN_MUC = 'Hộp thư đã hết hạn mức gửi';
 
 function co_thu(): bool
 {
@@ -17,6 +20,14 @@ function ban_thu(): bool
 function dia_chi_gui(): ?string
 {
     return cau_hinh('thu')['dia_chi'] ?? null;
+}
+/** Số thư đã gửi trong 24 giờ qua (hộp thư giới hạn theo 24 giờ gần nhất, không theo ngày dương lịch) và hạn mức. */
+function han_muc_thu(): array
+{
+    $da_gui = (int)gia_tri("SELECT COUNT(*) FROM nhat_ky_thao_tac WHERE luc>? AND ket_qua='OK' AND (hanh_dong LIKE 'Gửi thư: %' OR hanh_dong='POST auth/email-code')",
+        [bay_gio()->modify('-24 hours')->format('Y-m-d H:i:s')]);
+    $toi_da = (int)(cau_hinh('thu')['gioi_han'] ?? 100);
+    return ['da_gui' => $da_gui, 'toi_da' => $toi_da, 'sap_het' => $da_gui >= $toi_da - THU_BAO_TRUOC];
 }
 /** Gửi ngay một thư. Trả về null nếu máy chủ thư đã nhận, ngược lại là câu mô tả lỗi (không kèm nội dung thư). */
 function gui_thu(string $den, string $tieu_de, string $noi_dung): ?string
@@ -41,6 +52,9 @@ function gui_thu(string $den, string $tieu_de, string $noi_dung): ?string
         CURLOPT_POSTFIELDS => json(['to' => [$den], 'subject' => $tieu_de, 'text' => $noi_dung, 'displayName' => $c['ten'] ?? 'Quản lý ca thi'])]);
     $kq = curl_exec($h);
     $ma = curl_getinfo($h, CURLINFO_RESPONSE_CODE);
+    if ($ma === 429) {
+        return HET_HAN_MUC;
+    }
     return $kq === false ? 'Không kết nối được máy chủ thư' : ($ma >= 200 && $ma < 300 ? null : "Máy chủ thư từ chối (mã $ma)");
 }
 /** Xếp thư vào hàng chờ, cùng giao dịch với việc được báo tin: việc hoàn tác thì thư cũng không gửi. */
@@ -53,6 +67,11 @@ function gui_thu_cho(int $toi_da = 20): int
 {
     if (!co_thu()) {
         return 0; // thư vẫn nằm chờ, trang tổng quan nhắc admin cấu hình hộp thư
+    }
+    $m = han_muc_thu();
+    $toi_da = min($toi_da, $m['toi_da'] - THU_DANH_CHO_MA - $m['da_gui']);
+    if ($toi_da <= 0) {
+        return 0; // hết hạn mức không phải là lỗi: thư chờ đến khi có lượt
     }
     $so = 0;
     foreach (tat_ca("SELECT id FROM thu_cho_gui WHERE trang_thai='CHO' AND thu_lai_luc<=? ORDER BY created_at LIMIT $toi_da", [nay()]) as $x) {
@@ -67,6 +86,9 @@ function gui_thu_cho(int $toi_da = 20): int
             sua('thu_cho_gui', $t['id'], ['trang_thai' => 'DA_GUI', 'gui_luc' => nay(), 'loi' => null]);
             $so++;
             ghi_nhat_ky('Gửi thư: ' . $t['tieu_de'], 'OK', $t['den']);
+        } elseif ($loi === HET_HAN_MUC) {
+            truy_van('UPDATE thu_cho_gui SET so_lan=so_lan-1, thu_lai_luc=? WHERE id=?', [bay_gio()->modify('+30 minutes')->format('Y-m-d H:i:s'), $t['id']]);
+            break;
         } else {
             $het = $t['so_lan'] >= THU_THU_LAI;
             ghi_nhat_ky('Gửi thư: ' . $t['tieu_de'], 'LOI', $t['den']);

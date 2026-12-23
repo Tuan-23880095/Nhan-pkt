@@ -185,4 +185,35 @@ $binh->get('me');
 kiem('Khóa tài khoản thì phiên đang mở bị đóng', $binh->ma === 401);
 $a->get('accounts');
 kiem('Danh sách tài khoản không có mật khẩu băm', !str_contains($a->tho, 'mat_khau') && !str_contains($a->tho, '$2y$'));
+
+// ---------- TC-49 hạn mức thư ----------
+$xin = function (string $email): Khach {
+    $k = new Khach();
+    $k->post('auth/email-code', ['email' => $email]);
+    return $k;
+};
+$den = function (int $n) {
+    for ($i = han_muc_thu()['da_gui']; $i < $n; $i++) {
+        chen('nhat_ky_thao_tac', ['luc' => nay(), 'hanh_dong' => 'Gửi thư: thử', 'ket_qua' => 'OK', 'ip' => '', 'trinh_duyet' => '']);
+    }
+};
+gio('2027-02-01 09:00:00');
+$a = new Khach();
+$a->post('auth/login', ['ten_dang_nhap' => 'quanly', 'mat_khau' => 'mat-khau-thu-1']);
+$den(79);
+kiem('TC-49 79 thư chưa cảnh báo', !$a->get('dashboard/metrics')['han_muc_thu']['sap_het']);
+$xin('h1@hcmus.edu.vn');
+kiem('TC-49 80 thư thì cảnh báo', $a->get('dashboard/metrics')['han_muc_thu'] === ['da_gui' => 80, 'toi_da' => 100, 'sap_het' => true], $a->tho);
+$den(99);
+xep_thu('cho@hcmus.edu.vn', 'Thư chờ hạn mức', 'x');
+gui_thu_cho();
+$t = fn() => mot("SELECT trang_thai, so_lan FROM thu_cho_gui WHERE den='cho@hcmus.edu.vn'");
+kiem('TC-49 gần hết thì thư báo nằm chờ, không tính lỗi', $t() == ['trang_thai' => 'CHO', 'so_lan' => 0], $t());
+kiem('TC-49 mã vẫn gửi được ở thư thứ 100', $xin('h2@hcmus.edu.vn')->ma === 200);
+$k = $xin('h3@hcmus.edu.vn');
+kiem('TC-49 hết hạn mức thì báo thử lại sau', $k->ma === 429 && str_contains($k->tho, 'HET_HAN_MUC') && !ma_trong_thu('h3@hcmus.edu.vn'), $k->tho);
+gio('2027-02-02 09:01:00');
+gui_thu_cho();
+gui_thu_cho();
+kiem('TC-49 hôm sau thư chờ được gửi đúng một lần', $t()['trang_thai'] === 'DA_GUI' && count(array_filter(thu_da_gui(), fn($x) => $x['den'] === 'cho@hcmus.edu.vn')) === 1);
 tong_ket();

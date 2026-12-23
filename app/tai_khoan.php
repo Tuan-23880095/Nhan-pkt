@@ -32,6 +32,11 @@ function xin_ma(array $d): array
     if (!co_thu()) {
         throw new Loi('CHUA_CO_THU', 'Trang chưa được cấu hình hộp thư gửi mã. Hãy liên hệ người quản lý.', 503);
     }
+    $het = new Loi('HET_HAN_MUC', 'Hôm nay hệ thống đã gửi hết số thư cho phép. Hãy thử lại sau vài giờ.', 429);
+    $m = han_muc_thu();
+    if ($m['da_gui'] >= $m['toi_da']) {
+        throw $het;
+    }
     $ma = sprintf('%06d', random_int(0, 999999));
     giao_dich(function () use ($email, $ma) {
         truy_van('INSERT IGNORE INTO ma_xac_nhan (email, gio_dau, gui_luc) VALUES (?,?,?)', [$email, nay(), '2000-01-01 00:00:00']);
@@ -52,6 +57,9 @@ function xin_ma(array $d): array
     if ($loi) {
         truy_van('UPDATE ma_xac_nhan SET ma_bam=NULL, gui_luc=? WHERE email=?', ['2000-01-01 00:00:00', $email]);
         error_log("nhan-kt thu: $loi");
+        if ($loi === HET_HAN_MUC) {
+            throw $het;
+        }
         throw new Loi('THU', 'Chưa gửi được thư. Hãy thử lại sau ít phút.', 502);
     }
     return ['email' => $email, 'phut' => MA_PHUT];
